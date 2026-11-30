@@ -132,6 +132,7 @@ Detalle en: {1}</value></data>
   <data name="Net_ProcessExited" xml:space="preserve"><value>(proceso terminado)</value></data>
   <data name="Net_Scale" xml:space="preserve"><value>escala 0–{0}</value></data>
   <data name="Net_Session" xml:space="preserve"><value>Sesión {0}</value></data>
+  <data name="Net_StoreNotice" xml:space="preserve"><value>Tráfico por interfaz (Ethernet, Wi-Fi…). En la versión de la Microsoft Store PulsoWin nunca pide administrador, así que el consumo por proceso no está disponible.</value></data>
   <data name="Net_StandardNotice" xml:space="preserve"><value>Modo usuario estándar: para ver el consumo exacto en MB por proceso, ejecuta la app como Administrador.</value></data>
   <data name="Net_StandardNoticeAsk" xml:space="preserve"><value>Modo usuario estándar: tráfico por interfaz. Pulsa «Ver por proceso» para ver el consumo exacto de cada programa (pide permiso de administrador solo para medir la red).</value></data>
   <data name="Net_HelperNotice" xml:space="preserve"><value>Consumo exacto por proceso (ETW del kernel), medido por un proceso auxiliar con permiso de administrador. PulsoWin sigue sin administrador.</value></data>
@@ -191,6 +192,8 @@ Detalle en: {1}</value></data>
   <data name="Tab_Clean" xml:space="preserve"><value>LIMPIAR</value></data>
   <data name="Tab_Network" xml:space="preserve"><value>RED</value></data>
   <data name="Tab_Update" xml:space="preserve"><value>ACTUALIZAR</value></data>
+  <data name="Theme_ToDark" xml:space="preserve"><value>Cambiar a modo nocturno</value></data>
+  <data name="Theme_ToLight" xml:space="preserve"><value>Cambiar a modo claro</value></data>
   <data name="Upd_AllUpToDate" xml:space="preserve"><value>Todo al día: no hay actualizaciones pendientes.</value></data>
   <data name="Upd_AndMore" xml:space="preserve"><value>… y {0} más.</value></data>
   <data name="Upd_Cancelled" xml:space="preserve"><value>Actualización cancelada. No se instaló nada.</value></data>
@@ -215,6 +218,7 @@ Detalle en: {1}</value></data>
   <data name="Upd_Interrupted" xml:space="preserve"><value>La actualización se interrumpió ({0} OK y {1} con error hasta ese momento): {2}</value></data>
   <data name="Upd_Intro" xml:space="preserve"><value>Pulsa «Buscar actualizaciones». PulsoWin revisa programas y Windows en segundo plano, sin instalar nada todavía. Para marcar varias: Ctrl o Shift + clic y barra espaciadora, o clic derecho.</value></data>
   <data name="Upd_KindProgram" xml:space="preserve"><value>Programa</value></data>
+  <data name="Upd_StoreWindowsUpdate" xml:space="preserve"><value>en la versión de la Microsoft Store los parches de Windows se instalan desde Configuración › Windows Update</value></data>
   <data name="Upd_Pending" xml:space="preserve"><value>Pendiente</value></data>
   <data name="Upd_Proceed" xml:space="preserve"><value>Proceder con las actualizaciones…</value></data>
   <data name="Upd_ProceedTip" xml:space="preserve"><value>Pide confirmación y, para las de Windows, un permiso de administrador.</value></data>

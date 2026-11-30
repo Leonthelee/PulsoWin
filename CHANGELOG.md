@@ -5,6 +5,17 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 
 ## [Sin publicar]
 
+### Agregado
+- **Modo claro / nocturno** con un botón en la cabecera (sol / luna). El cambio se ve con un círculo que crece
+  desde el botón (≈0,5 s; directo si Windows tiene las animaciones apagadas) y la elección se guarda en
+  `%LOCALAPPDATA%\PulsoWin\tema.txt`. El héroe animado y el Modo Gadget siguen oscuros.
+
+### Cambiado
+- **Paquete de la Microsoft Store sin `allowElevation`** (la certificación rechazó esa capacidad restringida).
+  Dentro del MSIX la app detecta su identidad de paquete (`AppPackage`) y no ofrece nada que pida administrador:
+  la pestaña RED queda por interfaz (sin «Ver por proceso») y los parches de Windows se instalan desde
+  Configuración › Windows Update. El MSI y el zip no cambian.
+
 ## [0.4.1] — 2026-11-25
 
 ### Agregado

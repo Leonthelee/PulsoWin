@@ -14,6 +14,14 @@
         Topmost="True" FontFamily="{StaticResource BodyFont}">
 
     <Window.Resources>
+        <!-- El gadget es siempre oscuro (su fondo es fijo): no sigue el tema claro de la ventana principal. -->
+        <SolidColorBrush x:Key="Text" Color="#EDE9FF" />
+        <SolidColorBrush x:Key="TextDim" Color="#A79ED6" />
+        <SolidColorBrush x:Key="Cyan" Color="#2DE2E6" />
+        <SolidColorBrush x:Key="Magenta" Color="#FF3EA5" />
+        <SolidColorBrush x:Key="Line" Color="#2E2754" />
+        <SolidColorBrush x:Key="Surface" Color="#17132B" />
+        <SolidColorBrush x:Key="SurfaceAlt" Color="#1D1836" />
         <Style x:Key="ChromeButton" TargetType="ButtonBase">
             <Setter Property="Foreground" Value="{StaticResource TextDim}" />
             <Setter Property="FontSize" Value="13" />

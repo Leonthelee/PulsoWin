@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UpdateThemeButton();
         ApplyAdaptiveBounds();
         _vm = MainViewModel.Create(new WpfDialogService(this), ElevatedUpdates.InstallAsync);
         _vm.UseSignatureFrom(typeof(App).Assembly);
@@ -97,6 +98,80 @@ public partial class MainWindow : Window
     /// Cambia al otro idioma: lo guarda y ofrece reiniciar (la pregunta va en el idioma nuevo).
     /// La nueva instancia hereda los permisos de esta (sin pedir nada).
     /// </summary>
+    private void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        var light = !Themes.ThemeManager.IsLight;
+        var snapshot = SystemParameters.ClientAreaAnimation ? CaptureRoot() : null;   // sin animaciones: cambio directo
+        Themes.ThemeManager.Apply(light);
+        ThemePreference.Save(light);   // si no se puede guardar, el cambio vale solo para esta sesión
+        UpdateThemeButton();
+        if (snapshot is not null) PlayThemeReveal(snapshot);
+    }
+
+    /// <summary>Foto de la ventana con el tema que se va, a la resolución real del monitor.</summary>
+    private System.Windows.Media.Imaging.BitmapSource? CaptureRoot()
+    {
+        if (RootGrid.ActualWidth < 1 || RootGrid.ActualHeight < 1) return null;
+        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(RootGrid);
+        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            (int)Math.Ceiling(RootGrid.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(RootGrid.ActualHeight * dpi.DpiScaleY),
+            dpi.PixelsPerInchX, dpi.PixelsPerInchY, System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(RootGrid);
+        bmp.Freeze();
+        return bmp;
+    }
+
+    /// <summary>
+    /// Como el firmador: la foto del tema anterior queda encima y un círculo de borde suave, con centro en el botón,
+    /// crece hasta cubrir la ventana y deja ver el tema nuevo (≈0,5 s).
+    /// </summary>
+    private void PlayThemeReveal(System.Windows.Media.Imaging.BitmapSource snapshot)
+    {
+        var center = ThemeButton.TranslatePoint(new Point(ThemeButton.ActualWidth / 2, ThemeButton.ActualHeight / 2), RootGrid);
+        double w = RootGrid.ActualWidth, h = RootGrid.ActualHeight;
+        var radius = new[] { center, new Point(w - center.X, center.Y), new Point(center.X, h - center.Y), new Point(w - center.X, h - center.Y) }
+            .Max(p => Math.Sqrt(p.X * p.X + p.Y * p.Y)) + 40;
+
+        // Dentro del círculo transparente (se ve el tema nuevo); fuera, opaco (sigue la foto). Borde difuminado.
+        var mask = new System.Windows.Media.RadialGradientBrush
+        {
+            MappingMode = System.Windows.Media.BrushMappingMode.Absolute,
+            Center = center, GradientOrigin = center, RadiusX = 0, RadiusY = 0,
+        };
+        mask.GradientStops.Add(new System.Windows.Media.GradientStop(System.Windows.Media.Colors.Transparent, 0));
+        mask.GradientStops.Add(new System.Windows.Media.GradientStop(System.Windows.Media.Colors.Transparent, 0.86));
+        mask.GradientStops.Add(new System.Windows.Media.GradientStop(System.Windows.Media.Colors.Black, 1));
+
+        ThemeReveal.Source = snapshot;
+        ThemeReveal.Width = w;
+        ThemeReveal.Height = h;
+        ThemeReveal.OpacityMask = mask;
+        ThemeReveal.Visibility = Visibility.Visible;
+
+        var grow = new System.Windows.Media.Animation.DoubleAnimation(0, radius, TimeSpan.FromMilliseconds(520))
+        {
+            EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut },
+        };
+        grow.Completed += (_, _) =>
+        {
+            ThemeReveal.Visibility = Visibility.Collapsed;
+            ThemeReveal.OpacityMask = null;
+            ThemeReveal.Source = null;
+        };
+        mask.BeginAnimation(System.Windows.Media.RadialGradientBrush.RadiusYProperty, grow.Clone());
+        mask.BeginAnimation(System.Windows.Media.RadialGradientBrush.RadiusXProperty, grow);
+    }
+
+    /// <summary>Como en el firmador: el ícono muestra el tema al que se cambia (sol = claro, luna = oscuro).</summary>
+    private void UpdateThemeButton()
+    {
+        var light = Themes.ThemeManager.IsLight;
+        ThemeIcon.Text = light ? "" : "";   // Segoe Fluent/MDL2: QuietHours (luna) · Brightness (sol)
+        var tip = L.T(light ? "Theme_ToDark" : "Theme_ToLight");
+        ThemeButton.ToolTip = tip;
+        System.Windows.Automation.AutomationProperties.SetName(ThemeButton, tip);
+    }
+
     private void Language_Click(object sender, RoutedEventArgs e)
     {
         var next = LanguagePreference.Next(L.Culture);

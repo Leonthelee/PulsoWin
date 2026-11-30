@@ -50,15 +50,6 @@ Desde una consola **como administrador** (el kit lo exige):
 En el envío, en **Paquetes**, se sube el `.msix`. En **Propiedades**, el formulario pide justificar las
 capacidades restringidas. Texto sugerido:
 
-**allowElevation**
-
-> PulsoWin opens as a standard user and never elevates at startup. Administrator rights are requested
-> on demand, with the standard UAC prompt, for two user-initiated actions only: (1) "Per process" in the
-> Network tab starts a separate helper process that reads the Windows kernel network ETW provider, which
-> requires administrator rights, and sends only per-process byte counters back to the app over a local
-> named pipe restricted to the current user and administrators, after checking the helper's process ID; (2) installing a Windows Update the user selected, through
-> the Windows Update Agent API. If the user declines the prompt, the app keeps working without those features.
-
 **unvirtualizedResources**
 
 > PulsoWin is a disk cleaner. It deletes temporary files and browser caches that the user selects in
@@ -70,11 +61,18 @@ capacidades restringidas. Texto sugerido:
 
 > PulsoWin is a WPF desktop application (Win32, full trust).
 
-Microsoft pide escribir a <reportapp@microsoft.com> **antes** de enviar una app con `allowElevation`.
-En ese correo va la misma justificación.
+## Sin allowElevation
 
-## Si rechazan allowElevation
+La certificación rechazó `allowElevation` (envío 1152921505702475461). Desde entonces el paquete de la Store
+**no la declara** y nunca pide administrador:
 
-Hay que quitar la línea `allowElevation` de `packaging/msix/AppxManifest.xml` y ocultar, en la versión
-empaquetada, «Ver por proceso» y la instalación de actualizaciones de Windows. Con eso la red se ve por
-interfaz y la limpieza sigue completa.
+- `AppPackage.IsPackaged` detecta la identidad del paquete (`GetCurrentPackageFullName`).
+- En la pestaña RED no aparece «🔐 Ver por proceso»: la red se ve por interfaz.
+- En Actualizar no se listan parches de Windows; el resumen remite a Configuración › Windows Update.
+  Los programas (winget) se siguen actualizando.
+- Los modos auxiliares `--wu-install` y `--net-helper` salen con código 1 dentro del paquete.
+
+El MSI y el zip de GitHub no cambian: ahí ambas funciones siguen disponibles con su aviso UAC.
+
+Al reenviar, retirar en Partner Center la solicitud de `allowElevation` (Propiedades → capacidades
+restringidas) para que no quede pendiente de revisión.

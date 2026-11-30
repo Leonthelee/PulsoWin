@@ -23,6 +23,14 @@ public partial class App : Application
         CultureInfo.DefaultThreadCurrentUICulture = L.Culture;
         Thread.CurrentThread.CurrentUICulture = L.Culture;
 
+        // Paquete de la Store (sin allowElevation): los modos auxiliares elevados no existen; si alguien los invoca, sale.
+        if (!Core.Common.AppPackage.CanElevate && e.Args.Length > 0
+            && (e.Args[0] == ElevatedUpdates.Switch || e.Args[0] == Core.Network.ElevatedTrafficSource.Switch))
+        {
+            Shutdown(1);
+            return;
+        }
+
         // Modo auxiliar elevado (instalar Windows Update): sin ventana, en un hilo MTA para COM, y termina.
         if (e.Args.Length > 0 && e.Args[0] == ElevatedUpdates.Switch)
         {
@@ -74,6 +82,7 @@ public partial class App : Application
             if (args.ExceptionObject is Exception ex) Log("error fatal", ex);
         };
         base.OnStartup(e);
+        Themes.ThemeManager.Apply(ThemePreference.LoadIsLight());   // tema guardado (oscuro si no hay)
         MainWindow = new MainWindow();
         MainWindow.Show();
     }
