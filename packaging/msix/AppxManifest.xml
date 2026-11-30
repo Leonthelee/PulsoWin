@@ -43,9 +43,8 @@
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
-    <!-- La app abre como usuario normal. Solo pide administrador, con aviso UAC, al pulsar «Ver por proceso» (RED)
-         o al instalar una actualización de Windows. Justificación en docs/microsoft-store.md. -->
-    <rescap:Capability Name="allowElevation" />
+    <!-- Sin allowElevation: la versión de la Store nunca pide administrador. Al detectar el paquete, la app oculta
+         «Ver por proceso» (RED) y no instala parches de Windows (remite a Configuración). Ver docs/microsoft-store.md. -->
     <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>

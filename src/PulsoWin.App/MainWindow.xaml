@@ -10,7 +10,7 @@
         Icon="Assets/pulsowin.ico"
         Width="1240" Height="860" MinWidth="980" MinHeight="680"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
         FontFamily="{StaticResource BodyFont}" FontSize="13">
 
     <Window.Resources>
@@ -20,17 +20,17 @@
         <Style x:Key="HudLabel" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{StaticResource TextDim}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
         </Style>
         <Style x:Key="HudValue" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
             <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
         </Style>
         <Style x:Key="HudCard" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource Surface}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="12,8" />
@@ -46,9 +46,9 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextDim}" FontSize="12"
+                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextDim}" FontSize="12"
                            TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
-                <TextBlock Grid.Column="1" Text="{Binding Display}" Foreground="{StaticResource Text}"
+                <TextBlock Grid.Column="1" Text="{Binding Display}" Foreground="{DynamicResource Text}"
                            FontFamily="{StaticResource MonoFont}" FontSize="12" />
             </Grid>
         </DataTemplate>
@@ -60,7 +60,7 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid>
+    <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -68,13 +68,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===================== CABECERA ===================== -->
-        <Border Padding="20,14,20,10">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#1A1335" Offset="0" />
-                    <GradientStop Color="#0E0B1A" Offset="1" />
-                </LinearGradientBrush>
-            </Border.Background>
+        <Border Padding="20,14,20,10" Background="{DynamicResource HeaderGradient}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -91,13 +85,13 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="PULSO" FontFamily="{StaticResource DisplayFont}" FontSize="38" FontWeight="Bold"
-                                   Foreground="{StaticResource Text}" />
+                                   Foreground="{DynamicResource Text}" />
                         <TextBlock Text="WIN" FontFamily="{StaticResource DisplayFont}" FontSize="38" FontWeight="Bold"
-                                   Foreground="{StaticResource Magenta}" Effect="{StaticResource MagentaGlow}" />
+                                   Foreground="{DynamicResource Magenta}" Effect="{StaticResource MagentaGlow}" />
                         <Border Margin="10,0,0,6" VerticalAlignment="Bottom" CornerRadius="6" Padding="7,2"
-                                BorderBrush="{StaticResource Cyan}" BorderThickness="1">
+                                BorderBrush="{DynamicResource Cyan}" BorderThickness="1">
                             <TextBlock Text="{Binding VersionText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
-                                       Foreground="{StaticResource Cyan}" />
+                                       Foreground="{DynamicResource Cyan}" />
                         </Border>
                     </StackPanel>
                     <TextBlock Text="{l:Tr Main_Tagline}" Style="{StaticResource Muted}" Margin="2,0,0,12" />
@@ -138,6 +132,12 @@
                             Click="GadgetMode_Click" ToolTip="{l:Tr Main_GadgetTip}"
                             AutomationProperties.Name="{l:Tr Main_GadgetButton}">
                         <TextBlock Text="{l:Tr Main_GadgetButton}" />
+                    </Button>
+                    <!-- Tema: cambia en vivo entre oscuro y claro; el ícono muestra el tema al que se pasa. -->
+                    <Button x:Name="ThemeButton" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Padding="12,10" FontSize="14"
+                            Click="Theme_Click" ToolTip="{l:Tr Theme_ToLight}"
+                            AutomationProperties.Name="{l:Tr Theme_ToLight}">
+                        <TextBlock x:Name="ThemeIcon" Text="&#xE706;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" />
                     </Button>
                     <!-- Idioma: muestra el otro idioma disponible; al cambiarlo se reinicia la app. -->
                     <Button Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Padding="12,10" FontSize="14"
@@ -190,7 +190,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                                 <ItemsControl ItemsSource="{Binding Hardware.TopGpu}" ItemTemplate="{StaticResource TopItem}" />
-                                <TextBlock Text="{Binding Hardware.GpuTopNote}" Foreground="{StaticResource TextDim}" FontSize="12">
+                                <TextBlock Text="{Binding Hardware.GpuTopNote}" Foreground="{DynamicResource TextDim}" FontSize="12">
                                     <!-- Sin nota (hay top de GPU), la línea no ocupa espacio: si no, la tarjeta se desborda -->
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -205,7 +205,7 @@
                             </StackPanel>
                         </Grid>
                     </Border>
-                    <Border Style="{StaticResource HudCard}" BorderBrush="{StaticResource Magenta}">
+                    <Border Style="{StaticResource HudCard}" BorderBrush="{DynamicResource Magenta}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" MinWidth="84" />
@@ -213,7 +213,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{l:Tr Main_Freeable}" Style="{StaticResource HudLabel}" />
-                                <TextBlock Text="{Binding Clean.FreeableText}" Style="{StaticResource HudValue}" Foreground="{StaticResource Magenta}" />
+                                <TextBlock Text="{Binding Clean.FreeableText}" Style="{StaticResource HudValue}" Foreground="{DynamicResource Magenta}" />
                             </StackPanel>
                             <ItemsControl Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
                                           ItemsSource="{Binding Clean.TopFreeable}" ItemTemplate="{StaticResource TopItem}" />
@@ -274,10 +274,10 @@
                                 <TextBlock Text="{Binding CookieInfo}" Style="{StaticResource Muted}" Margin="0,6,0,0" />
 
                                 <TextBlock Text="{l:Tr Clean_BeforeAfter}" Style="{StaticResource Heading}" Margin="0,20,0,8" />
-                                <Border Background="{StaticResource SurfaceAlt}" CornerRadius="8" Padding="10"
-                                        BorderBrush="{StaticResource Line}" BorderThickness="1">
+                                <Border Background="{DynamicResource SurfaceAlt}" CornerRadius="8" Padding="10"
+                                        BorderBrush="{DynamicResource Line}" BorderThickness="1">
                                     <TextBlock Text="{Binding BeforeAfter}" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}"
-                                               Foreground="{StaticResource Green}" LineHeight="20" />
+                                               Foreground="{DynamicResource Green}" LineHeight="20" />
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>
@@ -389,9 +389,9 @@
 
                         <DockPanel>
                             <Border DockPanel.Dock="Right" CornerRadius="6" Padding="8,2" VerticalAlignment="Center"
-                                    BorderBrush="{StaticResource Cyan}" BorderThickness="1">
+                                    BorderBrush="{DynamicResource Cyan}" BorderThickness="1">
                                 <TextBlock Text="{Binding ModeText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
-                                           Foreground="{StaticResource Cyan}" />
+                                           Foreground="{DynamicResource Cyan}" />
                             </Border>
                             <TextBlock Text="{l:Tr Net_Header}"
                                        Style="{StaticResource Heading}" FontSize="16" />
@@ -426,47 +426,47 @@
 
         <!-- ===================== BARRA DE ESTADO ===================== -->
         <Border Grid.Row="2" Margin="20,10,20,12" Padding="12,7" CornerRadius="8"
-                Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
             <DockPanel>
                 <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,0,10,0" VerticalAlignment="Center"
-                         Fill="{StaticResource Green}" />
+                         Fill="{DynamicResource Green}" />
                 <TextBlock Text="{Binding Status.Message}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
                            AutomationProperties.LiveSetting="Polite" />
             </DockPanel>
         </Border>
 
         <!-- ===================== HUEVO DE PASCUA: código Konami (↑ ↑ ↓ ↓ ← → ← → B A) ===================== -->
-        <Grid Grid.RowSpan="3" Background="#D90E0B1A"
+        <Grid Grid.RowSpan="3" Background="{DynamicResource OverlayBg}"
               Visibility="{Binding IsEasterEggOpen, Converter={StaticResource BoolToVisibility}}">
             <Border Width="560" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32,26" CornerRadius="16"
-                    Background="{StaticResource Surface}" BorderBrush="{StaticResource Magenta}" BorderThickness="2"
+                    Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Magenta}" BorderThickness="2"
                     Effect="{StaticResource MagentaGlow}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,6">
                         <Image Source="Assets/pulsowin.ico" Width="48" Height="48" Margin="0,0,14,0" />
                         <TextBlock Text="{Binding EasterEggTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="24"
-                                   FontWeight="Bold" Foreground="{StaticResource Magenta}" VerticalAlignment="Center" />
+                                   FontWeight="Bold" Foreground="{DynamicResource Magenta}" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="↑ ↑ ↓ ↓ ← → ← → B A" HorizontalAlignment="Center" FontFamily="{StaticResource MonoFont}"
-                               FontSize="14" Foreground="{StaticResource Cyan}" Margin="0,0,0,14" />
+                               FontSize="14" Foreground="{DynamicResource Cyan}" Margin="0,0,0,14" />
                     <TextBlock Text="{Binding ThanksText, Mode=OneWay}" HorizontalAlignment="Center" TextAlignment="Center"
                                TextWrapping="Wrap" FontFamily="{StaticResource DisplayFont}" FontSize="17"
-                               Foreground="{StaticResource Text}" Margin="0,0,0,18" />
+                               Foreground="{DynamicResource Text}" Margin="0,0,0,18" />
 
                     <TextBlock Text="{l:Tr Egg_MadeBy}" Style="{StaticResource Heading}" Margin="0,0,0,2" />
                     <TextBlock Text="{Binding Signature.Author}" FontFamily="{StaticResource DisplayFont}" FontSize="20"
-                               FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
+                               FontWeight="SemiBold" Foreground="{DynamicResource Text}" TextWrapping="Wrap" />
                     <TextBlock Margin="0,4,0,16">
-                        <Hyperlink x:Name="ProfileLink" Click="ProfileLink_Click" Foreground="{StaticResource Cyan}"
+                        <Hyperlink x:Name="ProfileLink" Click="ProfileLink_Click" Foreground="{DynamicResource Cyan}"
                                    ToolTip="{l:Tr Egg_ProfileTip}">
                             <Run Text="{Binding Signature.Profile, Mode=OneWay}" />
                         </Hyperlink>
                     </TextBlock>
 
-                    <Border Background="{StaticResource SurfaceAlt}" CornerRadius="8" Padding="12,10"
-                            BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <Border Background="{DynamicResource SurfaceAlt}" CornerRadius="8" Padding="12,10"
+                            BorderBrush="{DynamicResource Line}" BorderThickness="1">
                         <TextBlock Text="{Binding Signature.HelloDev}" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}"
-                                   Foreground="{StaticResource Green}" LineHeight="20" />
+                                   Foreground="{DynamicResource Green}" LineHeight="20" />
                     </Border>
 
                     <TextBlock Text="{Binding Signature.CoDesign}" Style="{StaticResource Muted}" TextWrapping="Wrap"
@@ -476,5 +476,10 @@
                 </StackPanel>
             </Border>
         </Grid>
+
+        <!-- Cambio de tema como en el firmador: foto del tema anterior encima, con un círculo que crece desde el botón. -->
+        <Image x:Name="ThemeReveal" Grid.RowSpan="3" Panel.ZIndex="1000" Stretch="None"
+               HorizontalAlignment="Left" VerticalAlignment="Top"
+               IsHitTestVisible="False" Visibility="Collapsed" Focusable="False" />
     </Grid>
 </Window>

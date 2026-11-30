@@ -31,10 +31,19 @@ public class ManifestTests
         Assert.Equal("Windows.FullTrustApplication", app.Attribute("EntryPoint")!.Value);
 
         var caps = pkg.Descendants().Where(e => e.Name.LocalName == "Capability").Select(e => e.Attribute("Name")!.Value);
-        Assert.Equal(["allowElevation", "runFullTrust", "unvirtualizedResources"], caps.Order());
+        // Sin allowElevation: la Store rechazó esa capacidad restringida; el paquete nunca pide administrador.
+        Assert.Equal(["runFullTrust", "unvirtualizedResources"], caps.Order());
 
         // Sin esto el limpiador borraría sobre una copia privada del paquete y no liberaría nada.
         Assert.Equal("disabled", pkg.Descendants().Single(e => e.Name.LocalName == "FileSystemWriteVirtualization").Value);
+    }
+
+    [Fact]
+    public void Outside_the_store_package_the_elevated_features_stay_available()
+    {
+        // Las pruebas corren sin identidad de paquete, como el MSI y el zip: ahí sí se ofrece pedir administrador.
+        Assert.False(Core.Common.AppPackage.IsPackaged);
+        Assert.True(Core.Common.AppPackage.CanElevate);
     }
 
     [Fact]

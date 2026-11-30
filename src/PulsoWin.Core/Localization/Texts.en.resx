@@ -132,6 +132,7 @@ Details in: {1}</value></data>
   <data name="Net_ProcessExited" xml:space="preserve"><value>(process exited)</value></data>
   <data name="Net_Scale" xml:space="preserve"><value>scale 0–{0}</value></data>
   <data name="Net_Session" xml:space="preserve"><value>Session {0}</value></data>
+  <data name="Net_StoreNotice" xml:space="preserve"><value>Traffic per interface (Ethernet, Wi-Fi…). In the Microsoft Store version PulsoWin never asks for administrator permission, so per-process usage is not available.</value></data>
   <data name="Net_StandardNotice" xml:space="preserve"><value>Standard user mode: to see exact per-process usage in MB, run the app as Administrator.</value></data>
   <data name="Net_StandardNoticeAsk" xml:space="preserve"><value>Standard user mode: traffic per interface. Press «Per process» to see each program's exact usage (asks for administrator permission only to measure the network).</value></data>
   <data name="Net_HelperNotice" xml:space="preserve"><value>Exact per-process usage (kernel ETW), measured by a helper process with administrator permission. PulsoWin itself still runs without administrator.</value></data>
@@ -191,6 +192,8 @@ Details in: {1}</value></data>
   <data name="Tab_Clean" xml:space="preserve"><value>CLEAN</value></data>
   <data name="Tab_Network" xml:space="preserve"><value>NETWORK</value></data>
   <data name="Tab_Update" xml:space="preserve"><value>UPDATE</value></data>
+  <data name="Theme_ToDark" xml:space="preserve"><value>Switch to night mode</value></data>
+  <data name="Theme_ToLight" xml:space="preserve"><value>Switch to light mode</value></data>
   <data name="Upd_AllUpToDate" xml:space="preserve"><value>All up to date: no pending updates.</value></data>
   <data name="Upd_AndMore" xml:space="preserve"><value>… and {0} more.</value></data>
   <data name="Upd_Cancelled" xml:space="preserve"><value>Update cancelled. Nothing was installed.</value></data>
@@ -215,6 +218,7 @@ Details in: {1}</value></data>
   <data name="Upd_Interrupted" xml:space="preserve"><value>The update was interrupted ({0} OK and {1} failed so far): {2}</value></data>
   <data name="Upd_Intro" xml:space="preserve"><value>Press “Check for updates”. PulsoWin checks apps and Windows in the background, without installing anything yet. To check several: Ctrl or Shift + click and the space bar, or right-click.</value></data>
   <data name="Upd_KindProgram" xml:space="preserve"><value>App</value></data>
+  <data name="Upd_StoreWindowsUpdate" xml:space="preserve"><value>in the Microsoft Store version, Windows patches are installed from Settings › Windows Update</value></data>
   <data name="Upd_Pending" xml:space="preserve"><value>Pending</value></data>
   <data name="Upd_Proceed" xml:space="preserve"><value>Proceed with updates…</value></data>
   <data name="Upd_ProceedTip" xml:space="preserve"><value>Asks for confirmation and, for Windows updates, administrator permission.</value></data>

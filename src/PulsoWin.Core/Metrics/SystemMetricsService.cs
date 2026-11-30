@@ -114,6 +114,8 @@ public sealed class SystemMetricsService(
             return;   // se cerró antes de abrir la red: no hay nada que liberar
         }
         if (!isAdmin && perProcessFactory is not null) notice = Localization.L.T("Net_StandardNoticeAsk");
+        // Store: no se puede pedir administrador ni abrir la app como tal; no se sugiere hacerlo.
+        else if (!isAdmin && Common.AppPackage.IsPackaged) notice = Localization.L.T("Net_StoreNotice");
         using var gpuSampler = gpu is null ? new GpuSampler() : null;   // NVML se libera al terminar
         var readGpu = gpu ?? gpuSampler!.Sample;
         Task<(ITrafficSource? Source, string? Error)>? switching = null;

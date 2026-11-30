@@ -106,19 +106,31 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// Instala actualizaciones de Windows por UpdateID. Lo provee la vista porque necesita lanzar el
     /// proceso auxiliar elevado (un permiso de administrador), cosa que esta capa no debe hacer.
     /// </param>
+    /// <param name="canElevate">
+    /// false en el paquete de la Microsoft Store (sin <c>allowElevation</c>): no se ofrece nada que pida administrador.
+    /// Por defecto lo decide <see cref="AppPackage.CanElevate"/>.
+    /// </param>
     public static MainViewModel Create(IDialogService dialogs,
-        Func<IReadOnlyList<string>, Task<WindowsUpdateInstallResult>> installWindowsUpdates)
+        Func<IReadOnlyList<string>, Task<WindowsUpdateInstallResult>> installWindowsUpdates,
+        bool? canElevate = null)
     {
+        var elevation = canElevate ?? AppPackage.CanElevate;
         IReadOnlyList<ISensorSource> sources =
             [new SystemLoadSource(), new NvmlSource(), new DiskHealthSource(), new AcpiThermalSource()];
         var status = new StatusBar();
         var probe = new ProcessProbe();
         var dataDir = AppPaths.DataDir;
         var clean = new CleanViewModel(RuleCatalog.LoadBuiltIn(), probe, dialogs, new WindowsRecycleBin(), status, dataDir, sources, new BrowserCloser());
-        var updates = new UpdatesViewModel(new WingetClient(), () => new WindowsUpdateClient().QueryPending(),
+        // Instalar parches de Windows necesita administrador: en la Store no se listan y se remite a Configuración.
+        Func<WindowsUpdateScanResult> queryWindowsUpdate = elevation
+            ? () => new WindowsUpdateClient().QueryPending()
+            : () => new WindowsUpdateScanResult([], L.T("Upd_StoreWindowsUpdate"));
+        var updates = new UpdatesViewModel(new WingetClient(), queryWindowsUpdate,
             installWindowsUpdates, dialogs, status, dataDir);
         // Red por proceso: la pide la persona en la pestaña RED; la mide un auxiliar elevado, no la app.
-        var metrics = new MetricsViewModel(new SystemMetricsService(perProcessFactory: () => new ElevatedTrafficSource()));
+        // Sin elevación (Store) no hay fábrica: el botón no aparece y la red se ve por interfaz.
+        var metrics = new MetricsViewModel(new SystemMetricsService(
+            perProcessFactory: elevation ? () => new ElevatedTrafficSource() : null));
         return new MainViewModel(clean, new HardwareViewModel(sources), updates, status, sources, metrics);
     }
 
