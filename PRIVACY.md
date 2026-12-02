@@ -1,6 +1,6 @@
 # Política de privacidad · Privacy policy
 
-*Última actualización · Last updated: 2026-11-22*
+*Última actualización · Last updated: 2026-12-02*
 
 [Español](#español) · [English](#english)
 
@@ -31,8 +31,10 @@ En `%LOCALAPPDATA%\PulsoWin`:
 - registros en `logs`: errores, y qué se limpió o actualizó en cada lote. Pueden incluir rutas de archivos de tu equipo;
 - una **copia de respaldo de las cookies** antes de borrarlas (`respaldos-cookies`), para que puedas recuperarlas.
 
-Nada de eso sale de tu equipo. Puedes borrar esa carpeta cuando quieras; desinstalar la app no la borra, para no perder
-el respaldo de cookies.
+Nada de eso sale de tu equipo. Puedes borrar esa carpeta cuando quieras.
+- **Versión de la Microsoft Store:** Windows guarda esa carpeta en el espacio privado de la app y la **borra al
+  desinstalarla**, respaldo de cookies incluido. Si quieres conservar el respaldo, cópialo antes de desinstalar.
+- **Versión de GitHub (MSI o zip):** desinstalar no borra la carpeta, para no perder el respaldo de cookies.
 
 ### Servicios de Microsoft
 La pestaña de actualizaciones usa herramientas del propio Windows: **winget** (Administrador de paquetes de Windows)
@@ -74,8 +76,10 @@ In `%LOCALAPPDATA%\PulsoWin`:
 - logs in `logs`: errors, and what was cleaned or updated in each batch. They may include file paths on your computer;
 - a **backup copy of your cookies** before they are deleted (`respaldos-cookies`), so you can restore them.
 
-None of it leaves your computer. You can delete that folder at any time; uninstalling the app does not delete it, so
-the cookie backup is not lost.
+None of it leaves your computer. You can delete that folder at any time.
+- **Microsoft Store version:** Windows keeps that folder in the app's private storage and **deletes it when you
+  uninstall the app**, cookie backup included. Copy the backup first if you want to keep it.
+- **GitHub version (MSI or zip):** uninstalling does not delete the folder, so the cookie backup is not lost.
 
 ### Microsoft services
 The updates tab uses tools built into Windows: **winget** (Windows Package Manager) and **Windows Update**. When

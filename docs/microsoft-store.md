@@ -47,24 +47,35 @@ Desde una consola **como administrador** (el kit lo exige):
 
 ## 4. Envío
 
-En el envío, en **Paquetes**, se sube el `.msix`. En **Propiedades**, el formulario pide justificar las
-capacidades restringidas. Texto sugerido:
-
-**unvirtualizedResources**
-
-> PulsoWin is a disk cleaner. It deletes temporary files and browser caches that the user selects in
-> %LOCALAPPDATA% and %APPDATA%. With file system write virtualization those deletions would only affect
-> the package's private copy and would free no space, so FileSystemWriteVirtualization is disabled.
-> The app does not write to the registry.
+En el envío, en **Paquetes**, se sube el `.msix`. En **Opciones de envío**, el formulario pide justificar la
+única capacidad restringida que queda (máximo 500 caracteres). Texto sugerido:
 
 **runFullTrust**
 
-> PulsoWin is a WPF desktop application (Win32, full trust).
+> PulsoWin is a WPF desktop app (.NET, Win32, full trust) packaged as MSIX. It needs full trust to read system
+> info through standard Windows APIs (WMI, performance counters, storage, NVIDIA NVML), to scan and delete the
+> temp files and browser caches the user selects, and to query winget for app updates. It never asks for
+> administrator rights and sends no telemetry.
+
+## Sin unvirtualizedResources
+
+La certificación rechazó `unvirtualizedResources` (informe del 30-11-2026, política 10.6.3). El paquete ya no
+la declara ni desactiva `FileSystemWriteVirtualization`, y el limpiador funciona igual:
+
+- Desde Windows 10 1903, una app empaquetada **modifica y borra en su lugar** los archivos que ya existen en
+  AppData ([documentación de MSIX](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-behind-the-scenes)).
+  Temporales, cachés y cookies son archivos existentes: se liberan de verdad. El manifiesto exige 1903 como
+  mínimo y una prueba lo verifica.
+- Lo que la app **crea** (`%LOCALAPPDATA%\PulsoWin`: idioma, bitácoras y respaldo de cookies) va a la carpeta
+  privada del paquete, que Windows borra al desinstalar.
+- Cookies: SQLite abre la base real del navegador (ya existe) y sus archivos temporales de transacción van a la
+  carpeta privada mientras dura la escritura; al cerrar la conexión desaparecen. Antes de escribir siempre se
+  respalda la base, y no se toca si el navegador está abierto.
 
 ## Sin allowElevation
 
-La certificación rechazó `allowElevation` (envío 1152921505702475461). Desde entonces el paquete de la Store
-**no la declara** y nunca pide administrador:
+El paquete de la Store **no declara** `allowElevation` (en el primer envío seguía en revisión; se retiró para
+no depender de esa aprobación) y nunca pide administrador:
 
 - `AppPackage.IsPackaged` detecta la identidad del paquete (`GetCurrentPackageFullName`).
 - En la pestaña RED no aparece «🔐 Ver por proceso»: la red se ve por interfaz.
@@ -74,5 +85,5 @@ La certificación rechazó `allowElevation` (envío 1152921505702475461). Desde 
 
 El MSI y el zip de GitHub no cambian: ahí ambas funciones siguen disponibles con su aviso UAC.
 
-Al reenviar, retirar en Partner Center la solicitud de `allowElevation` (Propiedades → capacidades
-restringidas) para que no quede pendiente de revisión.
+Al reenviar con un paquete que solo declara `runFullTrust`, Partner Center deja de pedir justificación para
+`allowElevation` y `unvirtualizedResources`.
