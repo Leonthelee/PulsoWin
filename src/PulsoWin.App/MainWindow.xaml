@@ -263,7 +263,10 @@
                         <ScrollViewer Grid.Column="1" Margin="16,0,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                             <StackPanel>
                                 <TextBlock Text="COOKIES" Style="{StaticResource Heading}" />
-                                <CheckBox Content="{l:Tr Clean_DeleteCookies}" IsChecked="{Binding DeleteCookies}" Margin="0,0,0,6" />
+                                <CheckBox Content="{l:Tr Clean_DeleteCookies}" IsChecked="{Binding DeleteCookies}" Margin="0,0,0,6"
+                                          IsEnabled="{Binding CookiesAvailable}" />
+                                <TextBlock Style="{StaticResource Muted}" Text="{l:Tr Clean_CookiesStore}" Margin="0,0,0,6"
+                                           Visibility="{Binding ShowCookiesUnavailable, Converter={StaticResource BoolToVisibility}}" />
                                 <TextBlock Style="{StaticResource Muted}"
                                            Text="{l:Tr Clean_CookiesHelp}" />
                                 <TextBlock Text="{l:Tr Clean_KeepDomains}" Margin="0,12,0,4" TextWrapping="Wrap" />

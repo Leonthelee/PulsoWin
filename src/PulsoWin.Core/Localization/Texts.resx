@@ -35,6 +35,7 @@ Los archivos en uso se omiten. ¿Continuar?</value></data>
   <data name="Clean_Confirm_Files" xml:space="preserve"><value>Se borrarán {0:N0} archivos ({1})</value></data>
   <data name="Clean_Confirm_Recycle" xml:space="preserve"><value> y se vaciará la papelera</value></data>
   <data name="Clean_CookiesHelp" xml:space="preserve"><value>Solo con el navegador cerrado. Antes de borrar se guarda una copia de respaldo. Las sesiones guardadas en localStorage no se tocan.</value></data>
+  <data name="Clean_CookiesStore" xml:space="preserve"><value>En la versión de la Microsoft Store no se borran cookies: Windows aísla la app y no se podría escribir la base del navegador de forma segura. Los temporales y las cachés sí se limpian.</value></data>
   <data name="Clean_DeleteCookies" xml:space="preserve"><value>Borrar cookies</value></data>
   <data name="Clean_Done" xml:space="preserve"><value>Limpieza terminada. Registro: {0}</value></data>
   <data name="Clean_Failed" xml:space="preserve"><value>La limpieza falló: {0}</value></data>

@@ -35,6 +35,7 @@ Files in use are skipped. Continue?</value></data>
   <data name="Clean_Confirm_Files" xml:space="preserve"><value>{0:N0} files ({1}) will be deleted</value></data>
   <data name="Clean_Confirm_Recycle" xml:space="preserve"><value> and the Recycle Bin will be emptied</value></data>
   <data name="Clean_CookiesHelp" xml:space="preserve"><value>Only with the browser closed. A backup copy is saved before deleting. Sessions stored in localStorage are not touched.</value></data>
+  <data name="Clean_CookiesStore" xml:space="preserve"><value>The Microsoft Store version does not delete cookies: Windows isolates the app, so the browser's database could not be written safely. Temporary files and caches are still cleaned.</value></data>
   <data name="Clean_DeleteCookies" xml:space="preserve"><value>Delete cookies</value></data>
   <data name="Clean_Done" xml:space="preserve"><value>Cleanup finished. Log: {0}</value></data>
   <data name="Clean_Failed" xml:space="preserve"><value>Cleanup failed: {0}</value></data>

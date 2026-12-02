@@ -64,14 +64,17 @@ la declara ni desactiva `FileSystemWriteVirtualization`, y el limpiador funciona
 
 - Desde Windows 10 1903, una app empaquetada **modifica y borra en su lugar** los archivos que ya existen en
   AppData ([documentación de MSIX](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-behind-the-scenes)).
-  Temporales, cachés y cookies son archivos existentes: se liberan de verdad. El manifiesto exige 1903 como
-  mínimo y una prueba lo verifica.
-- Lo que la app **crea** (`%LOCALAPPDATA%\PulsoWin`: idioma, bitácoras y respaldo de cookies) va a la carpeta
-  privada del paquete, que Windows borra al desinstalar. Si esa carpeta ya existía (versión de GitHub), sus archivos
-  se siguen usando en su lugar y quedan después de desinstalar.
-- Cookies: SQLite abre la base real del navegador (ya existe) y sus archivos temporales de transacción van a la
-  carpeta privada mientras dura la escritura; al cerrar la conexión desaparecen. Antes de escribir siempre se
-  respalda la base, y no se toca si el navegador está abierto.
+  Temporales y cachés son archivos existentes que se borran enteros: se liberan de verdad. El manifiesto exige
+  1903 como mínimo y una prueba lo verifica.
+- Lo que la app **crea** (`%LOCALAPPDATA%\PulsoWin`: idioma y bitácoras) va a la carpeta privada del paquete, que
+  Windows borra al desinstalar. Si esa carpeta ya existía (versión de GitHub), sus archivos se siguen usando en su
+  lugar y quedan después de desinstalar.
+- **Cookies: no se borran en la Store.** Borrarlas no elimina un archivo: modifica la base SQLite del navegador, y
+  los archivos de transacción de SQLite (`-journal`, `-wal`, `-shm`) y el respaldo quedarían en la carpeta privada,
+  invisibles para el navegador. Si el navegador abriera la base a mitad de la escritura, o el proceso se cortara y
+  luego se desinstalara la app, las cookies podrían quedar dañadas. Por eso, dentro del paquete
+  (`AppPackage.IsPackaged`), la casilla de cookies se desactiva y se explica el motivo. Una prueba de ViewModel
+  verifica que ni se planifican ni se borran aunque la casilla se fuerce. El MSI y el zip no cambian.
 
 ## Sin allowElevation
 
