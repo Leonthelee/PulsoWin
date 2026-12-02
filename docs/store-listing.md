@@ -9,7 +9,7 @@ Cada bloque va en el campo del mismo nombre.
 
 ### Descripción
 
-PulsoWin es un limpiador y visor de hardware para Windows 10 y 11, gratis y de código abierto. Te muestra exactamente qué va a tocar antes de hacerlo, abre siempre sin permisos de administrador, no toca el registro y no instala drivers.
+PulsoWin es un limpiador y visor de hardware para Windows 10 y 11, gratis y de código abierto. Te muestra exactamente qué va a tocar antes de hacerlo, nunca pide permisos de administrador, no toca el registro y no instala drivers.
 
 LIMPIAR, EN TRES PASOS
 Primero analiza sin tocar nada. Después te muestra cada archivo y el tamaño exacto. Solo borra cuando confirmas.
@@ -55,7 +55,7 @@ Gratis y de código abierto (MIT)
 
 ### Descripción breve
 
-Limpiador y visor de hardware para Windows: te muestra qué va a borrar antes de hacerlo, abre sin administrador y no tiene telemetría.
+Limpiador y visor de hardware para Windows: te muestra qué va a borrar antes de hacerlo, nunca pide administrador y no tiene telemetría.
 
 ### Términos de búsqueda (máximo 7)
 
@@ -71,7 +71,7 @@ Copyright (c) 2026 LeonThelee · MIT
 
 ### Description
 
-PulsoWin is a free, open-source cleaner and hardware monitor for Windows 10 and 11. It shows you exactly what it will touch before it does anything, always opens without administrator rights, never touches the registry and installs no drivers.
+PulsoWin is a free, open-source cleaner and hardware monitor for Windows 10 and 11. It shows you exactly what it will touch before it does anything, never asks for administrator rights, never touches the registry and installs no drivers.
 
 CLEAN IN THREE STEPS
 First it scans without changing anything. Then it shows every file and its exact size. It deletes only when you confirm.
@@ -117,7 +117,7 @@ Free and open source (MIT)
 
 ### Short description
 
-Cleaner and hardware monitor for Windows: shows what it will delete before it does, opens without administrator rights and has no telemetry.
+Cleaner and hardware monitor for Windows: shows what it will delete before it does, never asks for administrator rights and has no telemetry.
 
 ### Search terms (up to 7)
 
