@@ -53,8 +53,10 @@ public sealed partial class CleanViewModel : ObservableObject
         StatusBar status,
         string dataDir,
         IReadOnlyList<ISensorSource> sources,
-        IBrowserCloser? closer = null)
+        IBrowserCloser? closer = null,
+        bool cookiesAvailable = true)
     {
+        CookiesAvailable = cookiesAvailable;
         _probe = probe;
         _dialogs = dialogs;
         _recycleBin = recycleBin;
@@ -69,6 +71,22 @@ public sealed partial class CleanViewModel : ObservableObject
     }
 
     private readonly SelectAllState<RuleRow> _selectAll;
+
+    /// <summary>
+    /// false en el paquete de la Microsoft Store. Ahí la escritura en AppData está virtualizada: SQLite modificaría la
+    /// base real de cookies del navegador, pero sus archivos de transacción (-journal/-wal/-shm) y el respaldo irían
+    /// a la carpeta privada del paquete, invisibles para el navegador. Un corte o un navegador que abre a mitad de la
+    /// escritura podría dañar las cookies, así que en la Store no se ofrece borrarlas.
+    /// </summary>
+    public bool CookiesAvailable { get; }
+
+    /// <summary>Muestra el aviso de que en la Store no se borran cookies.</summary>
+    public bool ShowCookiesUnavailable => !CookiesAvailable;
+
+    partial void OnDeleteCookiesChanged(bool value)
+    {
+        if (value && !CookiesAvailable) DeleteCookies = false;
+    }
 
     public ObservableCollection<RuleRow> Rules { get; } = [];
 
@@ -96,7 +114,7 @@ public sealed partial class CleanViewModel : ObservableObject
             var selected = Rules.Where(r => r.IsSelected).ToList();
             foreach (var row in Rules.Except(selected)) row.Reset();
 
-            var wantCookies = DeleteCookies;
+            var wantCookies = DeleteCookies && CookiesAvailable;
             var keep = KeepList.Parse(KeepText);
 
             var (scans, recycle, plans) = await Task.Run(() =>
@@ -162,7 +180,7 @@ public sealed partial class CleanViewModel : ObservableObject
     private async Task CleanAsync()
     {
         var work = Rules.Where(r => r.IsSelected && r.HasWork).ToList();
-        var cookiePlans = DeleteCookies
+        var cookiePlans = DeleteCookies && CookiesAvailable
             ? _cookiePlans.Where(p => p.BlockedBy is null && p.Error is null && p.ToDelete > 0).ToList()
             : [];
         if (work.Count == 0 && cookiePlans.Count == 0)

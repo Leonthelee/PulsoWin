@@ -15,6 +15,15 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
   Dentro del MSIX la app detecta su identidad de paquete (`AppPackage`) y no ofrece nada que pida administrador:
   la pestaña RED queda por interfaz (sin «Ver por proceso») y los parches de Windows se instalan desde
   Configuración › Windows Update. El MSI y el zip no cambian.
+- **Paquete de la Microsoft Store sin `unvirtualizedResources`** (la certificación la rechazó, política 10.6.3).
+  La escritura en AppData queda virtualizada y el limpiador sigue liberando espacio: desde Windows 10 1903 los
+  archivos que ya existen en AppData se borran en su lugar. Lo que crea la app (idioma, bitácoras y respaldo de
+  cookies) queda en la carpeta privada del paquete y Windows lo borra al desinstalar, salvo los archivos que ya
+  existían en `%LOCALAPPDATA%\PulsoWin` (por ejemplo, de la versión de GitHub); `PRIVACY.md` lo explica.
+- **La versión de la Store no borra cookies.** Con AppData virtualizada, los archivos de transacción de SQLite y el
+  respaldo quedarían en la carpeta privada del paquete, invisibles para el navegador: un corte o un navegador que
+  abre a mitad de la escritura podría dañar las cookies. Dentro del paquete la casilla se desactiva con un aviso;
+  temporales y cachés se siguen limpiando. El MSI y el zip no cambian.
 
 ## [0.4.1] — 2026-11-25
 

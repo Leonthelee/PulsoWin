@@ -22,6 +22,11 @@ public static class AppPackage
 
     private static bool Detect()
     {
+#if DEBUG
+        // Solo en Debug: PULSOWIN_SIMULATE_STORE=1 muestra la app como en la Store (capturas de la ficha, pruebas
+        // manuales). Las compilaciones Release, que son las que se publican, ignoran la variable.
+        if (Environment.GetEnvironmentVariable("PULSOWIN_SIMULATE_STORE") == "1") return true;
+#endif
         try
         {
             // Con búfer vacío: 122 (búfer insuficiente) si hay paquete; 15700 si no lo hay.

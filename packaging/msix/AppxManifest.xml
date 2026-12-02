@@ -6,8 +6,7 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
-  IgnorableNamespaces="uap rescap desktop6">
+  IgnorableNamespaces="uap rescap">
 
   <Identity Name="{{NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
 
@@ -15,13 +14,14 @@
     <DisplayName>PulsoWin</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <!-- El limpiador borra cachés reales en AppData: sin esto Windows lo haría sobre una copia privada del paquete
-         y nada se liberaría. Requiere la capacidad unvirtualizedResources. -->
-    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+    <!-- Sin unvirtualizedResources (la Store la rechazó): la escritura en AppData queda virtualizada. Desde 1903
+         Windows deja modificar y borrar en su lugar los archivos que YA existen en AppData, así que el limpiador
+         sigue liberando espacio real; solo los archivos nuevos de la app van a su carpeta privada, que Windows
+         borra al desinstalar. -->
   </Properties>
 
   <Dependencies>
-    <!-- 1903: primera versión que respeta FileSystemWriteVirtualization. -->
+    <!-- 1903: primera versión que borra en su lugar los archivos existentes de AppData de una app empaquetada. -->
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
@@ -45,6 +45,5 @@
     <rescap:Capability Name="runFullTrust" />
     <!-- Sin allowElevation: la versión de la Store nunca pide administrador. Al detectar el paquete, la app oculta
          «Ver por proceso» (RED) y no instala parches de Windows (remite a Configuración). Ver docs/microsoft-store.md. -->
-    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>

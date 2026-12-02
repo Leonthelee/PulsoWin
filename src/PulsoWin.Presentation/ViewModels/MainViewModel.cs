@@ -120,7 +120,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var status = new StatusBar();
         var probe = new ProcessProbe();
         var dataDir = AppPaths.DataDir;
-        var clean = new CleanViewModel(RuleCatalog.LoadBuiltIn(), probe, dialogs, new WindowsRecycleBin(), status, dataDir, sources, new BrowserCloser());
+        // En la Store la escritura en AppData está virtualizada: no se ofrece borrar cookies (ver CleanViewModel).
+        var clean = new CleanViewModel(RuleCatalog.LoadBuiltIn(), probe, dialogs, new WindowsRecycleBin(), status, dataDir, sources,
+            new BrowserCloser(), cookiesAvailable: !AppPackage.IsPackaged);
         // Instalar parches de Windows necesita administrador: en la Store no se listan y se remite a Configuración.
         Func<WindowsUpdateScanResult> queryWindowsUpdate = elevation
             ? () => new WindowsUpdateClient().QueryPending()

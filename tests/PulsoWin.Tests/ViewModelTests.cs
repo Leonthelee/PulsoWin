@@ -249,6 +249,37 @@ public class ViewModelTests
     }
 
     [Fact]
+    public async Task Store_package_never_plans_or_deletes_cookies_even_if_the_box_is_forced()
+    {
+        // En la Store la escritura en AppData está virtualizada: escribir la base de cookies del navegador no es seguro.
+        using var dir = new TempDir();
+        var vm = new CleanViewModel([], new FakeProbe(), new FakeDialogs(true), new FakeRecycleBin(), new StatusBar(),
+            dir.Path, Array.Empty<ISensorSource>(), cookiesAvailable: false);
+
+        Assert.False(vm.CookiesAvailable);
+        Assert.True(vm.ShowCookiesUnavailable);
+        vm.DeleteCookies = true;                          // aunque algo la marque, la casilla vuelve a false
+        Assert.False(vm.DeleteCookies);
+
+        await vm.ScanCommand.ExecuteAsync(null);
+        Assert.Equal("", vm.CookieInfo);                  // no se buscaron ni se planificaron cookies
+        Assert.False(vm.HasPendingWork);
+    }
+
+    [Fact]
+    public void Outside_the_store_cookies_stay_available()
+    {
+        using var dir = new TempDir();
+        var vm = new CleanViewModel([], new FakeProbe(), new FakeDialogs(true), new FakeRecycleBin(), new StatusBar(),
+            dir.Path, Array.Empty<ISensorSource>());
+
+        Assert.True(vm.CookiesAvailable);
+        Assert.False(vm.ShowCookiesUnavailable);
+        vm.DeleteCookies = true;
+        Assert.True(vm.DeleteCookies);
+    }
+
+    [Fact]
     public async Task Select_all_works_on_the_updates_list_after_a_search()
     {
         var vm = CreateUpdates(new FakeRunnerForVm(WingetTable), new FakeDialogs(true), TwoWindowsUpdates);

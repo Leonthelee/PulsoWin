@@ -31,11 +31,13 @@ public class ManifestTests
         Assert.Equal("Windows.FullTrustApplication", app.Attribute("EntryPoint")!.Value);
 
         var caps = pkg.Descendants().Where(e => e.Name.LocalName == "Capability").Select(e => e.Attribute("Name")!.Value);
-        // Sin allowElevation: la Store rechazó esa capacidad restringida; el paquete nunca pide administrador.
-        Assert.Equal(["runFullTrust", "unvirtualizedResources"], caps.Order());
+        // Sin allowElevation ni unvirtualizedResources: el paquete nunca pide administrador y su escritura en AppData
+        // queda virtualizada (desde 1903 los archivos existentes se borran en su lugar, así que limpiar sigue sirviendo).
+        Assert.Equal(["runFullTrust"], caps);
+        Assert.DoesNotContain(pkg.Descendants(), e => e.Name.LocalName == "FileSystemWriteVirtualization");
 
-        // Sin esto el limpiador borraría sobre una copia privada del paquete y no liberaría nada.
-        Assert.Equal("disabled", pkg.Descendants().Single(e => e.Name.LocalName == "FileSystemWriteVirtualization").Value);
+        var minVersion = Version.Parse(pkg.Descendants().Single(e => e.Name.LocalName == "TargetDeviceFamily").Attribute("MinVersion")!.Value);
+        Assert.True(minVersion >= new Version(10, 0, 18362, 0), $"MinVersion {minVersion}: antes de 1903 los borrados en AppData irían a una copia privada");
     }
 
     [Fact]
