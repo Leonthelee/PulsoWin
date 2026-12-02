@@ -32,8 +32,10 @@ En `%LOCALAPPDATA%\PulsoWin`:
 - una **copia de respaldo de las cookies** antes de borrarlas (`respaldos-cookies`), para que puedas recuperarlas.
 
 Nada de eso sale de tu equipo. Puedes borrar esa carpeta cuando quieras.
-- **Versión de la Microsoft Store:** Windows guarda esa carpeta en el espacio privado de la app y la **borra al
+- **Versión de la Microsoft Store:** lo que la app crea queda en su espacio privado y Windows lo **borra al
   desinstalarla**, respaldo de cookies incluido. Si quieres conservar el respaldo, cópialo antes de desinstalar.
+  Excepción: si esa carpeta ya existía antes (por ejemplo, porque usaste la versión de GitHub), Windows sigue
+  usando esos archivos donde estaban y **no los borra** al desinstalar; esos se borran a mano.
 - **Versión de GitHub (MSI o zip):** desinstalar no borra la carpeta, para no perder el respaldo de cookies.
 
 ### Servicios de Microsoft
@@ -77,8 +79,10 @@ In `%LOCALAPPDATA%\PulsoWin`:
 - a **backup copy of your cookies** before they are deleted (`respaldos-cookies`), so you can restore them.
 
 None of it leaves your computer. You can delete that folder at any time.
-- **Microsoft Store version:** Windows keeps that folder in the app's private storage and **deletes it when you
+- **Microsoft Store version:** what the app creates stays in its private storage and Windows **deletes it when you
   uninstall the app**, cookie backup included. Copy the backup first if you want to keep it.
+  Exception: if that folder already existed (for example, because you used the GitHub version), Windows keeps using
+  those files where they are and **does not delete them** on uninstall; remove them by hand.
 - **GitHub version (MSI or zip):** uninstalling does not delete the folder, so the cookie backup is not lost.
 
 ### Microsoft services

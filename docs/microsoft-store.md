@@ -67,7 +67,8 @@ la declara ni desactiva `FileSystemWriteVirtualization`, y el limpiador funciona
   Temporales, cachés y cookies son archivos existentes: se liberan de verdad. El manifiesto exige 1903 como
   mínimo y una prueba lo verifica.
 - Lo que la app **crea** (`%LOCALAPPDATA%\PulsoWin`: idioma, bitácoras y respaldo de cookies) va a la carpeta
-  privada del paquete, que Windows borra al desinstalar.
+  privada del paquete, que Windows borra al desinstalar. Si esa carpeta ya existía (versión de GitHub), sus archivos
+  se siguen usando en su lugar y quedan después de desinstalar.
 - Cookies: SQLite abre la base real del navegador (ya existe) y sus archivos temporales de transacción van a la
   carpeta privada mientras dura la escritura; al cerrar la conexión desaparecen. Antes de escribir siempre se
   respalda la base, y no se toca si el navegador está abierto.

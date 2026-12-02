@@ -18,7 +18,8 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 - **Paquete de la Microsoft Store sin `unvirtualizedResources`** (la certificación la rechazó, política 10.6.3).
   La escritura en AppData queda virtualizada y el limpiador sigue liberando espacio: desde Windows 10 1903 los
   archivos que ya existen en AppData se borran en su lugar. Lo que crea la app (idioma, bitácoras y respaldo de
-  cookies) queda en la carpeta privada del paquete y Windows lo borra al desinstalar; `PRIVACY.md` lo explica.
+  cookies) queda en la carpeta privada del paquete y Windows lo borra al desinstalar, salvo los archivos que ya
+  existían en `%LOCALAPPDATA%\PulsoWin` (por ejemplo, de la versión de GitHub); `PRIVACY.md` lo explica.
 
 ## [0.4.1] — 2026-11-25
 
