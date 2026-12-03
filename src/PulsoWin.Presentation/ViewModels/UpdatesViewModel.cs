@@ -13,8 +13,9 @@ namespace PulsoWin.Presentation.ViewModels;
 /// <summary>
 /// Pestaña Actualizar, todo dentro de PulsoWin:
 /// 1) «Buscar» consulta winget y Windows Update en segundo plano, sin abrir otras pantallas.
-/// 2) Al terminar muestra en una sola lista todo lo pendiente.
+/// 2) Al terminar muestra en una sola lista todo lo pendiente. Se marca una, varias o todas (casilla de la cabecera).
 /// 3) «Proceder» instala lo marcado: programas con winget y Windows Update con un único permiso de administrador.
+///    Cada fila muestra su avance, la barra de arriba el avance total, y «Cancelar» detiene lo que queda.
 /// </summary>
 public sealed partial class UpdatesViewModel(
     WingetClient winget,
@@ -28,13 +29,24 @@ public sealed partial class UpdatesViewModel(
 
     private SelectAllState<UpdateRow>? _selectAll;
     private SelectAllState<UpdateRow> SelectAllTracker =>
-        _selectAll ??= new SelectAllState<UpdateRow>(Items, () => OnPropertyChanged(nameof(AllSelected)));
+        _selectAll ??= new SelectAllState<UpdateRow>(Items, OnSelectionChanged);
 
     /// <summary>Casilla «seleccionar todo» de la cabecera: true, false o null (algunas marcadas).</summary>
     public bool? AllSelected
     {
         get => SelectAllTracker.Value;
         set => SelectAllTracker.Value = value;
+    }
+
+    /// <summary>Cuántas hay marcadas, para que se vea qué va a instalar «Proceder».</summary>
+    public string SelectionText => Items.Count == 0
+        ? ""
+        : L.F("Upd_SelectionCount", Items.Count(i => i.IsSelected), Items.Count);
+
+    private void OnSelectionChanged()
+    {
+        OnPropertyChanged(nameof(AllSelected));
+        OnPropertyChanged(nameof(SelectionText));
     }
 
     [ObservableProperty]
@@ -46,6 +58,25 @@ public sealed partial class UpdatesViewModel(
 
     [ObservableProperty] private string _busyLabel = "";
 
+    /// <summary>Buscando: la barra de arriba se mueve sin porcentaje (no se sabe cuánto falta).</summary>
+    [ObservableProperty] private bool _isSearching;
+
+    /// <summary>Avance total de 0 a 100 mientras se instala: las terminadas más lo que lleva la actual.</summary>
+    [ObservableProperty] private double _overallProgress;
+
+    [ObservableProperty] private string _progressText = "";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
+    private bool _isInstalling;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
+    private bool _cancelRequested;
+
+    private CancellationTokenSource? _cancel;
+    private bool _installingWindows;
+
     // ------------------------------------------------------------------ buscar
 
     private bool CanSearch() => !IsBusy;
@@ -54,6 +85,8 @@ public sealed partial class UpdatesViewModel(
     private async Task SearchAsync()
     {
         IsBusy = true;
+        IsSearching = true;
+        ProgressText = "";
         BusyLabel = L.T("Busy_Searching");
         status.Message = L.T("Upd_Searching");
         try
@@ -87,8 +120,10 @@ public sealed partial class UpdatesViewModel(
         }
         finally
         {
+            IsSearching = false;
             IsBusy = false;
             BusyLabel = "";
+            OnSelectionChanged();
             ProceedCommand.NotifyCanExecuteChanged();
             SelectAllCommand.NotifyCanExecuteChanged();
         }
@@ -96,11 +131,28 @@ public sealed partial class UpdatesViewModel(
 
     private bool HasItems() => !IsBusy && Items.Count > 0;
 
+    /// <summary>Botón «Marcar todo»: si falta alguna, las marca todas; si ya están todas, las desmarca.</summary>
     [RelayCommand(CanExecute = nameof(HasItems))]
     private void SelectAll()
     {
         var mark = Items.Any(i => !i.IsSelected);
         foreach (var item in Items) item.IsSelected = mark;
+    }
+
+    // ------------------------------------------------------------------ cancelar
+
+    private bool CanCancel() => IsInstalling && !CancelRequested;
+
+    /// <summary>
+    /// Detiene la actualización en curso (cierra winget) y salta las que faltan. Las de Windows no se cortan a medias:
+    /// si se están instalando, la cancelación se aplica al terminar ese paso.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanCancel))]
+    private void Cancel()
+    {
+        CancelRequested = true;
+        status.Message = _installingWindows ? L.T("Upd_CancelAfterWindows") : L.T("Upd_Cancelling");
+        _cancel?.Cancel();
     }
 
     // ------------------------------------------------------------------ proceder
@@ -130,19 +182,49 @@ public sealed partial class UpdatesViewModel(
             return;
         }
 
+        using var cancel = new CancellationTokenSource();
+        _cancel = cancel;
+        var token = cancel.Token;
         IsBusy = true;
+        IsInstalling = true;
         BusyLabel = L.T("Busy_Updating");
         var log = new List<string> { L.F("Log_UpdatesHeader", DateTime.Now.ToString("F", CultureInfo.CurrentCulture)), "" };
+        var total = selected.Count;
+        var finished = 0;
         var ok = 0;
         var failed = 0;
+        var stopped = 0;
         var reboot = false;
+
+        void ShowOverall(double currentFraction = 0)
+        {
+            OverallProgress = Math.Clamp((finished + currentFraction) / total * 100, 0, 100);
+            ProgressText = L.F("Upd_Progress", Math.Min(finished + 1, total), total, OverallProgress);
+        }
+
+        ShowOverall();
         try
         {
             if (windows.Count > 0)
             {
-                foreach (var row in windows) row.Status = L.T("Upd_RowInstalling");
+                _installingWindows = true;
+                foreach (var row in windows)
+                {
+                    row.Status = L.T("Upd_RowInstalling");
+                    row.IsProgressIndeterminate = true;
+                    row.ShowProgress = true;
+                }
                 status.Message = L.F("Upd_InstallingWindows", windows.Count);
-                var result = await installWindowsUpdates(windows.Select(w => w.Id).ToList());
+                WindowsUpdateInstallResult result;
+                try
+                {
+                    result = await installWindowsUpdates(windows.Select(w => w.Id).ToList());
+                }
+                finally
+                {
+                    _installingWindows = false;
+                    foreach (var row in windows) row.ShowProgress = false;
+                }
                 if (result.Error is not null)
                 {
                     foreach (var row in windows) row.Status = result.Cancelled ? L.T("Upd_RowCancelled") : L.F("Common_Error", result.Error);
@@ -163,16 +245,61 @@ public sealed partial class UpdatesViewModel(
                         log.Add($"[windows {row.NewVersion}] {(success ? "OK" : "FAIL")} · {row.Name}");
                     }
                 }
+                finished += windows.Count;
+                ShowOverall();
             }
 
             foreach (var row in programs)
             {
+                if (token.IsCancellationRequested)
+                {
+                    row.Status = L.T("Upd_RowSkipped");
+                    stopped++;
+                    log.Add($"[{row.Id}] SKIP · cancelado antes de empezar");
+                    continue;
+                }
+
                 row.Status = L.T("Upd_RowUpdating");
+                row.Progress = 0;
+                row.IsProgressIndeterminate = true;
+                row.ShowProgress = true;
                 status.Message = L.F("Upd_Updating", row.Name);
-                var res = await winget.UpgradeAsync(row.Id);
-                if (res.Succeeded) { ok++; row.Status = L.T("Upd_RowUpdated"); row.IsSelected = false; }
-                else { failed++; row.Status = L.F("Common_Error", res.Summary); }
-                log.Add($"[{row.Id}] {(res.Succeeded ? "OK" : "FAIL")} (exit {res.ExitCode}) · {res.Summary}");
+
+                // En la app los avisos llegan en diferido al hilo de la interfaz: al terminar la fila se ignoran los tardíos.
+                var live = true;
+                var progress = new UiProgress<double>(percent =>
+                {
+                    if (!live) return;
+                    row.IsProgressIndeterminate = percent >= 100;   // descarga lista: ahora instala (sin cifra)
+                    row.Progress = percent;
+                    row.Status = percent >= 100
+                        ? L.T("Upd_RowInstallingPackage")
+                        : L.F("Upd_RowDownloading", percent);
+                    ShowOverall(percent / 100 * 0.9);   // la instalación, sin cifra, se lleva el último 10 %
+                });
+
+                try
+                {
+                    var res = await winget.UpgradeAsync(row.Id, token, progress);
+                    live = false;
+                    if (res.Succeeded) { ok++; row.Status = L.T("Upd_RowUpdated"); row.IsSelected = false; }
+                    else { failed++; row.Status = L.F("Common_Error", res.Summary); }
+                    log.Add($"[{row.Id}] {(res.Succeeded ? "OK" : "FAIL")} (exit {res.ExitCode}) · {res.Summary}");
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    live = false;
+                    stopped++;
+                    row.Status = L.T("Upd_RowStopped");
+                    log.Add($"[{row.Id}] CANCEL · detenido a mitad de camino");
+                }
+                finally
+                {
+                    live = false;
+                    row.ShowProgress = false;
+                    finished++;
+                    ShowOverall();
+                }
             }
 
             string logPath;
@@ -181,18 +308,42 @@ public sealed partial class UpdatesViewModel(
             {
                 logPath = L.F("Log_WriteFailed", ex.Message);
             }
-            Summary = L.F("Upd_Done", ok, failed) + (reboot ? L.T("Upd_DoneReboot") : "");
+            Summary = L.F("Upd_Done", ok, failed)
+                      + (stopped > 0 ? L.F("Upd_DoneStopped", stopped) : "")
+                      + (reboot ? L.T("Upd_DoneReboot") : "");
             status.Message = L.F("Upd_Finished", logPath);
         }
         catch (Exception ex)
         {
-            foreach (var row in selected.Where(r => r.Status.EndsWith('…'))) row.Status = L.T("Upd_RowInterrupted");
+            foreach (var row in selected.Where(r => r.Status.Contains('…'))) row.Status = L.T("Upd_RowInterrupted");
             status.Message = L.F("Upd_Interrupted", ok, failed, ex.Message);
         }
         finally
         {
+            foreach (var row in selected) row.ShowProgress = false;
+            _cancel = null;
+            _installingWindows = false;
+            IsInstalling = false;
+            CancelRequested = false;
             IsBusy = false;
             BusyLabel = "";
+            ProgressText = "";
+            OverallProgress = 0;
         }
+    }
+}
+
+/// <summary>
+/// Como <see cref="Progress{T}"/>: entrega cada aviso en el hilo de la interfaz si lo hay. Sin contexto (pruebas,
+/// consola) avisa en el acto, en el mismo hilo, para que el orden de los avisos sea siempre el mismo.
+/// </summary>
+internal sealed class UiProgress<T>(Action<T> handler) : IProgress<T>
+{
+    private readonly SynchronizationContext? _context = SynchronizationContext.Current;
+
+    public void Report(T value)
+    {
+        if (_context is null) handler(value);
+        else _context.Post(_ => handler(value), null);
     }
 }

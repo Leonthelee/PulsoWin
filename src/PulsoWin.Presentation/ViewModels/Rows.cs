@@ -171,6 +171,12 @@ public sealed partial class UpdateRow : ObservableObject, ISelectableRow
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private string _status = L.T("Upd_Pending");
 
+    /// <summary>Barra de avance de la fila: visible solo mientras esta actualización se instala.</summary>
+    [ObservableProperty] private bool _showProgress;
+    /// <summary>Avance de 0 a 100 que informa winget (la descarga). Sin cifra conocida, la barra se mueve sin porcentaje.</summary>
+    [ObservableProperty] private double _progress;
+    [ObservableProperty] private bool _isProgressIndeterminate = true;
+
     private UpdateRow(UpdateKind kind, string name, string id, string current, string next, string size)
     {
         Kind = kind;

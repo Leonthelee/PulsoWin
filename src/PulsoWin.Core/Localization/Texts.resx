@@ -259,4 +259,23 @@ Detalle en: {1}</value></data>
   <data name="Wu_SessionFailed" xml:space="preserve"><value>No se pudo iniciar la sesión de Windows Update.</value></data>
   <data name="Wu_UpTo" xml:space="preserve"><value>hasta {0}</value></data>
   <data name="Wu_Variable" xml:space="preserve"><value>variable</value></data>
+  <data name="Net_BackToInterfaces" xml:space="preserve"><value>De vuelta al tráfico por interfaz. El proceso auxiliar con permiso de administrador se cerró; pulsa «Ver por proceso» para volver a abrirlo.</value></data>
+  <data name="Net_GoingBack" xml:space="preserve"><value>Volviendo al tráfico por interfaz…</value></data>
+  <data name="Net_InterfaceButton" xml:space="preserve"><value>↩ Volver a por interfaz</value></data>
+  <data name="Net_InterfaceHelp" xml:space="preserve"><value>Cierra el proceso auxiliar con permiso de administrador y vuelve al tráfico por interfaz (Ethernet, Wi-Fi…).</value></data>
+  <data name="Upd_SelectionCount" xml:space="preserve"><value>{0} de {1} marcadas</value></data>
+  <data name="Upd_SelectAll" xml:space="preserve"><value>Marcar todo</value></data>
+  <data name="Upd_SelectAllTip" xml:space="preserve"><value>Marca todas las actualizaciones; si ya están todas marcadas, las desmarca. También puedes usar la casilla de la cabecera, Ctrl o Shift + clic, o clic derecho.</value></data>
+  <data name="Upd_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Upd_CancelTip" xml:space="preserve"><value>Detiene la actualización en curso y salta las que faltan. Si un programa ya se estaba instalando, puede quedar a medias: vuelve a buscar actualizaciones para revisarlo.</value></data>
+  <data name="Upd_Cancelling" xml:space="preserve"><value>Cancelando: se detiene la actualización en curso y se saltan las que faltan…</value></data>
+  <data name="Upd_CancelAfterWindows" xml:space="preserve"><value>Se cancelará al terminar las de Windows: Windows Update no se puede cortar a medias sin riesgo.</value></data>
+  <data name="Upd_Progress" xml:space="preserve"><value>{0} de {1} · {2:0} %</value></data>
+  <data name="Upd_RowDownloading" xml:space="preserve"><value>Descargando… {0:0} %</value></data>
+  <data name="Upd_RowInstallingPackage" xml:space="preserve"><value>Instalando…</value></data>
+  <data name="Upd_RowSkipped" xml:space="preserve"><value>No se instaló (cancelado)</value></data>
+  <data name="Upd_RowStopped" xml:space="preserve"><value>Detenido: vuelve a buscar para revisar su estado</value></data>
+  <data name="Upd_DoneStopped" xml:space="preserve"><value> {0} cancelada(s).</value></data>
+  <data name="Dlg_Yes" xml:space="preserve"><value>Sí, continuar</value></data>
+  <data name="Dlg_No" xml:space="preserve"><value>Cancelar</value></data>
 </root>

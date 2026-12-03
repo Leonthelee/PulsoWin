@@ -78,6 +78,18 @@ public sealed partial class MetricsViewModel(SystemMetricsService service) : Obs
 
     private bool CanRequestPerProcess() => ShowPerProcessButton && !IsRequestingPerProcess;
 
+    /// <summary>
+    /// Botón «Volver a por interfaz»: solo mientras se ve por proceso gracias al auxiliar. Cierra el auxiliar
+    /// (y su sesión ETW); para volver a ver por proceso se pulsa otra vez «Ver por proceso».
+    /// </summary>
+    public bool ShowInterfaceButton => service.CanRequestPerProcess && IsPerProcess;
+
+    [RelayCommand(CanExecute = nameof(ShowInterfaceButton))]
+    private void BackToInterfaces()
+    {
+        if (service.RequestInterfaces()) Notice = L.T("Net_GoingBack");
+    }
+
     /// <summary>Aguja del dial de red, 0..1 sobre la escala dinámica actual.</summary>
     public double NetNeedle => NetScaleMax <= 0 ? 0 : Math.Clamp(NetBytesPerSecond / NetScaleMax, 0, 1);
 
@@ -124,7 +136,9 @@ public sealed partial class MetricsViewModel(SystemMetricsService service) : Obs
         IsAdminMode = s.IsAdminMode;
         IsPerProcess = s.NetworkMode == NetworkMonitorMode.PerProcess;
         OnPropertyChanged(nameof(ShowPerProcessButton));
+        OnPropertyChanged(nameof(ShowInterfaceButton));
         RequestPerProcessCommand.NotifyCanExecuteChanged();
+        BackToInterfacesCommand.NotifyCanExecuteChanged();
         ModeText = IsPerProcess ? L.T("Net_ModePerProcess") : L.T("Net_ModeInterface");
         Notice = s.NetworkNotice;
 

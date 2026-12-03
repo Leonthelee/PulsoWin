@@ -58,6 +58,7 @@ public sealed class SystemMetricsService(
     private bool _running;
     private bool _perProcessActive;
     private TaskCompletionSource<bool>? _request;   // sigue en pie hasta que el cambio termina: un segundo clic la comparte
+    private bool _backToInterfaces;                 // se pidió volver a la vista por interfaz; se atiende en el próximo tick
 
     /// <summary>
     /// Pide la red por proceso con el auxiliar elevado (Windows muestra el aviso de administrador).
@@ -74,6 +75,21 @@ public sealed class SystemMetricsService(
             if (_perProcessActive) return Task.FromResult(true);
             _request ??= new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             return _request.Task;
+        }
+    }
+
+    /// <summary>
+    /// Vuelve de la red por proceso (auxiliar elevado) a la vista por interfaz: cierra el auxiliar en el próximo tick.
+    /// Para volver a ver por proceso hay que pedirlo otra vez (Windows vuelve a mostrar el aviso de administrador).
+    /// false si no hay nada que dejar: el auxiliar no está activo, el motor no corre o hay un cambio en curso.
+    /// </summary>
+    public bool RequestInterfaces()
+    {
+        lock (_gate)
+        {
+            if (!_running || !_perProcessActive || _request is not null) return false;
+            _backToInterfaces = true;
+            return true;
         }
     }
 
@@ -130,8 +146,15 @@ public sealed class SystemMetricsService(
             using var timer = new PeriodicTimer(_interval, _time);
             while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(true))
             {
-                // ¿Se cayó el auxiliar? Sus cifras ya no son actuales: se vuelve a la vista por interfaz.
-                if (source.IsFaulted)
+                // ¿Se cayó el auxiliar, o la persona pidió volver? Se vuelve a la vista por interfaz.
+                bool goBack;
+                lock (_gate)
+                {
+                    goBack = _backToInterfaces;
+                    _backToInterfaces = false;
+                }
+                var faulted = source.IsFaulted;
+                if (faulted || goBack)
                 {
                     // La última foto que alcanzó a llegar se cuenta antes de soltar la fuente.
                     lastSessionTotal = calculator.Next(source.ReadCounters(), _time.GetElapsedTime(last)).TotalSessionBytes;
@@ -139,7 +162,7 @@ public sealed class SystemMetricsService(
                     lastSessionTotal = 0;
                     source.Dispose();
                     source = StartInterfaces();
-                    notice = Localization.L.T("Net_HelperLost");
+                    notice = faulted ? Localization.L.T("Net_HelperLost") : Localization.L.T("Net_BackToInterfaces");
                     calculator = new TrafficRateCalculator(top);
                     calculator.Next(source.ReadCounters(), _interval);
                     lock (_gate) _perProcessActive = false;
@@ -224,6 +247,7 @@ public sealed class SystemMetricsService(
             {
                 _running = false;
                 _perProcessActive = false;
+                _backToInterfaces = false;
                 unanswered = _request;
                 _request = null;
             }

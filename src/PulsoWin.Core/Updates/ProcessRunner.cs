@@ -13,15 +13,36 @@ public interface IProcessRunner
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Igual que la otra sobrecarga, pero entrega cada línea de la salida estándar apenas llega (también los trozos
+    /// que se redibujan con un retorno de carro, como las barras de progreso de consola).
+    /// Por defecto no transmite nada en vivo: una implementación que no lo necesita no tiene que hacer nada.
+    /// </summary>
+    Task<ProcessResult> RunAsync(
+        string fileName,
+        IReadOnlyList<string> arguments,
+        TimeSpan timeout,
+        Action<string>? onOutput,
+        CancellationToken cancellationToken = default) =>
+        RunAsync(fileName, arguments, timeout, cancellationToken);
 }
 
 /// <summary>Ejecuta procesos externos sin shell ni concatenación de argumentos.</summary>
 public sealed class ProcessRunner : IProcessRunner
 {
+    public Task<ProcessResult> RunAsync(
+        string fileName,
+        IReadOnlyList<string> arguments,
+        TimeSpan timeout,
+        CancellationToken cancellationToken = default) =>
+        RunAsync(fileName, arguments, timeout, null, cancellationToken);
+
     public async Task<ProcessResult> RunAsync(
         string fileName,
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
+        Action<string>? onOutput,
         CancellationToken cancellationToken = default)
     {
         var psi = new ProcessStartInfo
@@ -39,7 +60,7 @@ public sealed class ProcessRunner : IProcessRunner
         using var process = new Process { StartInfo = psi };
         process.Start();
 
-        var stdoutTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+        var stdoutTask = ReadAllAsync(process.StandardOutput, onOutput, cancellationToken);
         var stderrTask = process.StandardError.ReadToEndAsync(cancellationToken);
 
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -57,7 +78,10 @@ public sealed class ProcessRunner : IProcessRunner
         }
         catch (OperationCanceledException)
         {
+            // Cancelado por la persona: se corta el proceso (y sus hijos) y se avisa hacia arriba.
             TryKill(process);
+            _ = SafeRead(stdoutTask);
+            _ = SafeRead(stderrTask);
             throw;
         }
 
@@ -65,6 +89,24 @@ public sealed class ProcessRunner : IProcessRunner
             process.ExitCode,
             await stdoutTask.ConfigureAwait(false),
             await stderrTask.ConfigureAwait(false));
+    }
+
+    /// <summary>Lee toda la salida; si hay <paramref name="onOutput"/>, la entrega también línea a línea.</summary>
+    private static async Task<string> ReadAllAsync(StreamReader reader, Action<string>? onOutput, CancellationToken cancellationToken)
+    {
+        if (onOutput is null) return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+
+        var all = new StringBuilder();
+        var line = new StringBuilder();
+        var buffer = new char[1024];
+        int read;
+        while ((read = await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            all.Append(buffer, 0, read);
+            LineSplitter.Feed(buffer.AsSpan(0, read), line, onOutput);
+        }
+        LineSplitter.Flush(line, onOutput);
+        return all.ToString();
     }
 
     private static void TryKill(Process process)
@@ -83,5 +125,29 @@ public sealed class ProcessRunner : IProcessRunner
     {
         try { return await task.ConfigureAwait(false); }
         catch { return ""; }
+    }
+}
+
+/// <summary>
+/// Corta texto en líneas. Separa tanto con salto de línea como con retorno de carro solo, porque las barras de
+/// progreso de consola se redibujan en la misma línea con un retorno de carro.
+/// </summary>
+public static class LineSplitter
+{
+    public static void Feed(ReadOnlySpan<char> chunk, StringBuilder pending, Action<string> onLine)
+    {
+        foreach (var c in chunk)
+        {
+            if (c is '\r' or '\n') Flush(pending, onLine);
+            else pending.Append(c);
+        }
+    }
+
+    public static void Flush(StringBuilder pending, Action<string> onLine)
+    {
+        if (pending.Length == 0) return;
+        var text = pending.ToString();
+        pending.Clear();
+        onLine(text);
     }
 }
