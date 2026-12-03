@@ -210,7 +210,11 @@ public sealed partial class UpdatesViewModel(
         {
             IsWorkingWithoutPercent = withoutPercent;
             OverallProgress = Math.Clamp((finished + currentFraction) / total * 100, 0, 100);
-            ProgressText = L.F("Upd_Progress", Math.Min(finished + 1, total), total, OverallProgress);
+            var current = Math.Min(finished + 1, total);
+            // Sin cifra no se muestra porcentaje: solo cuál va de cuántas.
+            ProgressText = withoutPercent
+                ? L.F("Upd_ProgressNoPercent", current, total)
+                : L.F("Upd_Progress", current, total, OverallProgress);
         }
 
         ShowOverall();
@@ -294,7 +298,7 @@ public sealed partial class UpdatesViewModel(
 
                 try
                 {
-                    var res = await winget.UpgradeAsync(row.Id, progress, token);
+                    var res = await winget.UpgradeWithProgressAsync(row.Id, progress, token);
                     live = false;
                     if (res.Succeeded) { ok++; row.Status = L.T("Upd_RowUpdated"); row.IsSelected = false; }
                     else { failed++; row.Status = L.F("Common_Error", res.Summary); }

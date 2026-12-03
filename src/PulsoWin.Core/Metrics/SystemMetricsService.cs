@@ -150,7 +150,8 @@ public sealed class SystemMetricsService(
                 bool goBack;
                 lock (_gate)
                 {
-                    goBack = _backToInterfaces;
+                    // Un pedido que llegó mientras se abría la vista por interfaz ya no tiene a qué volver.
+                    goBack = _backToInterfaces && _perProcessActive;
                     _backToInterfaces = false;
                 }
                 var faulted = source.IsFaulted;
@@ -169,8 +170,16 @@ public sealed class SystemMetricsService(
                     }
                     else
                     {
-                        // La última foto que alcanzó a llegar se cuenta antes de soltar la fuente.
-                        lastSessionTotal = calculator.Next(source.ReadCounters(), _time.GetElapsedTime(last)).TotalSessionBytes;
+                        try
+                        {
+                            // La última foto que alcanzó a llegar se cuenta antes de soltar la fuente.
+                            lastSessionTotal = calculator.Next(source.ReadCounters(), _time.GetElapsedTime(last)).TotalSessionBytes;
+                        }
+                        catch
+                        {
+                            interfaces.Dispose();   // si la fuente vieja falla al leer, la nueva no queda abierta
+                            throw;
+                        }
                         sessionBase += lastSessionTotal;
                         lastSessionTotal = 0;
                         source.Dispose();

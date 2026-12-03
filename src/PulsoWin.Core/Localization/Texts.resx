@@ -271,6 +271,7 @@ Detalle en: {1}</value></data>
   <data name="Upd_CancelTip" xml:space="preserve"><value>Detiene la actualización en curso y salta las que faltan. Si un programa ya se estaba instalando, puede quedar a medias: vuelve a buscar actualizaciones para revisarlo.</value></data>
   <data name="Upd_Cancelling" xml:space="preserve"><value>Cancelando: se detiene la actualización en curso y se saltan las que faltan…</value></data>
   <data name="Upd_CancelAfterWindows" xml:space="preserve"><value>Se cancelará al terminar las de Windows: Windows Update no se puede cortar a medias sin riesgo.</value></data>
+  <data name="Upd_ProgressNoPercent" xml:space="preserve"><value>{0} de {1}</value></data>
   <data name="Upd_Progress" xml:space="preserve"><value>{0} de {1} · {2:0} %</value></data>
   <data name="Upd_RowDownloading" xml:space="preserve"><value>Descargando… {0:0} %</value></data>
   <data name="Upd_RowInstallingPackage" xml:space="preserve"><value>Instalando…</value></data>

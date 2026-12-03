@@ -98,7 +98,7 @@ public class UpdateProgressTests
         var reported = new List<double>();
         var client = new WingetClient(new StreamingRunner(""), wingetPath: @"C:\fake\winget.exe");
 
-        var result = await client.UpgradeAsync("GitHub.cli", progress: new SyncProgress(reported.Add));
+        var result = await client.UpgradeWithProgressAsync("GitHub.cli", new SyncProgress(reported.Add));
 
         Assert.True(result.Succeeded);
         Assert.Equal([25d, 100d], reported);
@@ -110,7 +110,7 @@ public class UpdateProgressTests
         var runner = new FakeRunnerForVm("");   // solo implementa la sobrecarga de siempre
         var client = new WingetClient(runner, wingetPath: @"C:\fake\winget.exe");
 
-        var result = await client.UpgradeAsync("GitHub.cli", progress: new SyncProgress(_ => { }));
+        var result = await client.UpgradeWithProgressAsync("GitHub.cli", new SyncProgress(_ => { }));
 
         Assert.True(result.Succeeded);
         Assert.Contains(runner.Calls, c => c.Contains("GitHub.cli"));
@@ -127,8 +127,10 @@ public class UpdateProgressTests
         vm.SelectAllCommand.Execute(null);
 
         var proceed = vm.ProceedCommand.ExecuteAsync(null);
-        await WaitUntil(() => runner.Upgraded.Count == 1);
         // A mitad de camino: la primera ya descargó (40 de 40 MB) y está instalando, sin cifra.
+        // Se espera al estado de la fila (los avisos de avance pueden llegar en diferido), no solo al runner.
+        await WaitUntil(() => runner.Upgraded.Count == 1
+                              && vm.Items.Any(i => i.Id == runner.Upgraded[0] && i.Progress == 100 && i.IsProgressIndeterminate));
         var first = vm.Items.Single(i => i.Id == runner.Upgraded[0]);
         Assert.True(first.ShowProgress);
         Assert.Equal(100, first.Progress);
@@ -136,7 +138,7 @@ public class UpdateProgressTests
         Assert.True(vm.IsInstalling);
         Assert.True(vm.IsOverallIndeterminate);
         Assert.Equal(45, vm.OverallProgress, 3);          // (0 terminadas + 90 % de la actual) de 2
-        Assert.StartsWith("1 de 2", vm.ProgressText);
+        Assert.Equal("1 de 2", vm.ProgressText);         // sin cifra no se muestra porcentaje
 
         runner.Hold.SetResult();
         await proceed.WaitAsync(TimeSpan.FromSeconds(10));
