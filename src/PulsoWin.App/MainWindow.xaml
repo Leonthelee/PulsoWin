@@ -53,6 +53,14 @@
             </Grid>
         </DataTemplate>
 
+        <!-- Casilla «seleccionar todo» de la cabecera. Va como plantilla (no como objeto fijo en Header): se crea dentro
+             de la cabecera de cada tabla, así siempre encuentra su DataGrid aunque la pestaña se cargue después. -->
+        <DataTemplate x:Key="SelectAllHeader">
+            <CheckBox HorizontalAlignment="Center" IsThreeState="False"
+                      IsChecked="{Binding DataContext.AllSelected, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                      ToolTip="{l:Tr Grid_SelectAllTip}" AutomationProperties.Name="{l:Tr A11y_SelectAll}" />
+        </DataTemplate>
+
         <DataTemplate x:Key="SelectCell">
             <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                       HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -241,13 +249,8 @@
 
                         <DataGrid ItemsSource="{Binding Rules}" controls:GridMultiCheck.IsEnabled="True" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Width="44" CellTemplate="{StaticResource SelectCell}">
-                                    <DataGridTemplateColumn.Header>
-                                        <CheckBox HorizontalAlignment="Center" IsThreeState="False"
-                                                  IsChecked="{Binding DataContext.AllSelected, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                  ToolTip="{l:Tr Grid_SelectAllTip}" AutomationProperties.Name="{l:Tr A11y_SelectAll}" />
-                                    </DataGridTemplateColumn.Header>
-                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="44" CellTemplate="{StaticResource SelectCell}" Header="{l:Tr A11y_SelectAll}"
+                                                        HeaderTemplate="{StaticResource SelectAllHeader}" />
                                 <DataGridTextColumn Header="{l:Tr Col_Item}" Binding="{Binding Name}" IsReadOnly="True" Width="2.6*" MinWidth="230" />
                                 <DataGridTextColumn Header="{l:Tr Col_Category}" Binding="{Binding Category}" IsReadOnly="True" Width="*" />
                                 <DataGridTextColumn Header="{l:Tr Col_Size}" Binding="{Binding SizeText}" IsReadOnly="True" Width="90" />
@@ -346,36 +349,66 @@
                         <TextBlock Text="{l:Tr Upd_Header}" Style="{StaticResource Heading}" />
                         <StackPanel Grid.Row="1" Margin="0,0,0,10">
                             <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}" AutomationProperties.LiveSetting="Polite" />
-                            <ProgressBar Height="4" Margin="0,8,0,0" IsIndeterminate="{Binding IsBusy}"
-                                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                            <!-- Buscando: barra sin porcentaje. Instalando: avance total (terminadas + lo que lleva la actual). -->
+                            <Grid Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ProgressBar Height="8" Minimum="0" Maximum="100" VerticalAlignment="Center"
+                                             IsIndeterminate="{Binding IsSearching}" Value="{Binding OverallProgress, Mode=OneWay}"
+                                             AutomationProperties.Name="{Binding ProgressText}" />
+                                <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           Text="{Binding ProgressText}" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                           Foreground="{DynamicResource Cyan}" />
+                            </Grid>
                         </StackPanel>
 
                         <DataGrid Grid.Row="2" ItemsSource="{Binding Items}" controls:GridMultiCheck.IsEnabled="True" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Width="44" CellTemplate="{StaticResource SelectCell}">
-                                    <DataGridTemplateColumn.Header>
-                                        <CheckBox HorizontalAlignment="Center" IsThreeState="False"
-                                                  IsChecked="{Binding DataContext.AllSelected, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                  ToolTip="{l:Tr Grid_SelectAllTip}" AutomationProperties.Name="{l:Tr A11y_SelectAll}" />
-                                    </DataGridTemplateColumn.Header>
-                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="44" CellTemplate="{StaticResource SelectCell}" Header="{l:Tr A11y_SelectAll}"
+                                                        HeaderTemplate="{StaticResource SelectAllHeader}" />
                                 <DataGridTextColumn Header="{l:Tr Col_Type}" Binding="{Binding KindText}" IsReadOnly="True" Width="90" />
                                 <DataGridTextColumn Header="{l:Tr Col_Name}" Binding="{Binding Name}" IsReadOnly="True" Width="3*" />
                                 <DataGridTextColumn Header="{l:Tr Col_Current}" Binding="{Binding CurrentVersion}" IsReadOnly="True" Width="95" />
                                 <DataGridTextColumn Header="{l:Tr Col_NewKb}" Binding="{Binding NewVersion}" IsReadOnly="True" Width="110" />
                                 <DataGridTextColumn Header="{l:Tr Col_Size}" Binding="{Binding SizeText}" IsReadOnly="True" Width="85" />
-                                <DataGridTextColumn Header="{l:Tr Col_Status}" Binding="{Binding Status}" IsReadOnly="True" Width="1.6*" />
+                                <!-- Estado con su propia barra de avance mientras esa actualización se instala -->
+                                <DataGridTemplateColumn Header="{l:Tr Col_Status}" IsReadOnly="True" Width="1.6*" MinWidth="170">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <!-- La fila mide 30 px: el texto va centrado y la barra, fina, al pie de la celda -->
+                                            <Grid Margin="4,0">
+                                                <TextBlock Text="{Binding Status}" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" />
+                                                <ProgressBar Height="4" Margin="0,0,0,2" VerticalAlignment="Bottom" Minimum="0" Maximum="100"
+                                                             Value="{Binding Progress, Mode=OneWay}"
+                                                             IsIndeterminate="{Binding IsProgressIndeterminate}"
+                                                             Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibility}}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
 
-                        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                            <Button Style="{StaticResource SecondaryButton}" Content="{l:Tr Upd_Search}" Margin="0,0,10,0"
-                                    Command="{Binding SearchCommand}" ToolTip="{l:Tr Upd_SearchTip}"
-                                    AutomationProperties.Name="{l:Tr Upd_Search}" />
-                            <Button Style="{StaticResource PrimaryButton}" Content="{l:Tr Upd_Proceed}"
+                        <DockPanel Grid.Row="3" Margin="0,12,0,0" LastChildFill="False">
+                            <!-- Selección: una, varias o todas (igual que en LIMPIAR) -->
+                            <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButton}" Content="{l:Tr Upd_SelectAll}"
+                                    Command="{Binding SelectAllCommand}" ToolTip="{l:Tr Upd_SelectAllTip}" />
+                            <TextBlock DockPanel.Dock="Left" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Muted}"
+                                       Text="{Binding SelectionText}" AutomationProperties.LiveSetting="Polite" />
+
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{l:Tr Upd_Proceed}"
                                     Command="{Binding ProceedCommand}"
                                     ToolTip="{l:Tr Upd_ProceedTip}" />
-                        </StackPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="{l:Tr Upd_Search}" Margin="0,0,10,0"
+                                    Command="{Binding SearchCommand}" ToolTip="{l:Tr Upd_SearchTip}"
+                                    AutomationProperties.Name="{l:Tr Upd_Search}" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="{l:Tr Upd_Cancel}" Margin="0,0,10,0"
+                                    Command="{Binding CancelCommand}" ToolTip="{l:Tr Upd_CancelTip}"
+                                    Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVisibility}}" />
+                        </DockPanel>
                     </Grid>
                 </Border>
             </TabItem>
@@ -409,6 +442,13 @@
                                     ToolTip="{l:Tr Net_PerProcessHelp}"
                                     AutomationProperties.HelpText="{l:Tr Net_PerProcessHelp}"
                                     Visibility="{Binding ShowPerProcessButton, Converter={StaticResource BoolToVisibility}}" />
+                            <Button DockPanel.Dock="Right" Content="{l:Tr Net_InterfaceButton}" Margin="12,0,0,0"
+                                    Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="13"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding BackToInterfacesCommand}"
+                                    ToolTip="{l:Tr Net_InterfaceHelp}"
+                                    AutomationProperties.HelpText="{l:Tr Net_InterfaceHelp}"
+                                    Visibility="{Binding ShowInterfaceButton, Converter={StaticResource BoolToVisibility}}" />
                             <TextBlock Text="{Binding Notice}" Style="{StaticResource Muted}" TextWrapping="Wrap"
                                        VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                         </DockPanel>

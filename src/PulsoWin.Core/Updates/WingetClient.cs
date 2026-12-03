@@ -63,13 +63,23 @@ public sealed class WingetClient
         return new WingetScanResult(packages);
     }
 
-    public async Task<WingetUpgradeResult> UpgradeAsync(string packageId, CancellationToken cancellationToken = default)
+    /// <param name="progress">Recibe el avance (0 a 100) que winget va dibujando, si lo dibuja.</param>
+    /// <exception cref="OperationCanceledException">Si se cancela: winget se detiene y no se espera su resultado.</exception>
+    public async Task<WingetUpgradeResult> UpgradeAsync(string packageId, CancellationToken cancellationToken = default,
+        IProgress<double>? progress = null)
     {
         if (!WingetParser.IsValidPackageId(packageId))
             return new WingetUpgradeResult(packageId, false, -1, Localization.L.T("Wg_BadId"));
 
         if (_wingetPath is null)
             return new WingetUpgradeResult(packageId, false, -1, Localization.L.T("Wg_NotInstalled"));
+
+        Action<string>? onOutput = progress is null
+            ? null
+            : line =>
+            {
+                if (WingetProgress.Parse(line) is { } percent) progress.Report(percent);
+            };
 
         ProcessResult result;
         try
@@ -85,6 +95,7 @@ public sealed class WingetClient
                     "--silent"
                 ],
                 _upgradeTimeout,
+                onOutput,
                 cancellationToken).ConfigureAwait(false);
         }
         catch (Win32Exception)

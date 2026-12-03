@@ -27,7 +27,7 @@
 
 Limpiador y visor de hardware en una sola app para Windows 10/11, pensado para quien quiere mantener su PC (por ejemplo, para jugar) sin instalar herramientas que prometen milagros ni cargar servicios opacos en segundo plano.
 
-- **Estado actual:** **`v0.4.1`**. Compila sin advertencias con el SDK de .NET 10 (`-warnaserror`) y pasan las **185 pruebas** (motor, monitor de red, cierre seguro de procesos en segundo plano de Edge/Chrome, ventana adaptativa, localización e instalador).
+- **Estado actual:** **`v0.4.1`**. Compila sin advertencias con el SDK de .NET 10 (`-warnaserror`) y pasan las **210 pruebas** (motor, monitor de red, cierre seguro de procesos en segundo plano de Edge/Chrome, ventana adaptativa, localización e instalador).
 
 > 🔐 **PulsoWin abre siempre sin administrador.** La red se ve **por interfaz** (Ethernet, Wi-Fi…).
 > Para ver el consumo exacto **por proceso** (PID, programa, descarga, subida y total de la sesión), pulsa
@@ -200,7 +200,7 @@ src/
 ├── PulsoWin.Presentation/        ViewModels MVVM y servicios desacoplados de WPF (WindowSizing)
 └── PulsoWin.App/                 front WPF, tema Neón retro, Modo Gadget, Assets/pulsowin.ico y auxiliares elevados
 tests/
-└── PulsoWin.Tests/               suite xUnit (185 pruebas: motor, ViewModels, red ETW, BrowserCloser, WindowSizing e idiomas)
+└── PulsoWin.Tests/               suite xUnit (210 pruebas: motor, ViewModels, red ETW, BrowserCloser, WindowSizing e idiomas)
 tools/
 ├── build-msi.ps1                 pruebas + publicación self-contained + verificación runtime (>= 10.0.14) + MSI
 ├── inspect-msi.ps1               auditoría solo lectura del MSI generado (sin servicios ni inicio automático)
@@ -217,7 +217,7 @@ installer/
 Requisito: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (LTS). .NET 8 dejó de tener soporte en noviembre de 2026.
 
 ```powershell
-# 1. Ejecutar toda la suite de pruebas (185/185 en verde)
+# 1. Ejecutar toda la suite de pruebas (210/210 en verde)
 dotnet test --nologo
 
 # 2. Compilar en Release tratando advertencias como errores (sin rutas locales en RSDS)

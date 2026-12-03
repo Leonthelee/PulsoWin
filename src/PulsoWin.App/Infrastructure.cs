@@ -6,12 +6,10 @@ using PulsoWin.Presentation.Services;
 
 namespace PulsoWin.App;
 
-/// <summary>Diálogos reales de WPF para la capa de presentación.</summary>
+/// <summary>Diálogos reales de WPF para la capa de presentación, con el estilo de la app.</summary>
 public sealed class WpfDialogService(Window owner) : IDialogService
 {
-    public bool Confirm(string title, string message) =>
-        MessageBox.Show(owner, message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
-        == MessageBoxResult.Yes;
+    public bool Confirm(string title, string message) => ConfirmDialog.Ask(owner, title, message);
 }
 
 /// <summary>true → false. Sirve para deshabilitar tablas mientras se trabaja.</summary>

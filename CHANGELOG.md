@@ -9,6 +9,18 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 - **Modo claro / nocturno** con un botón en la cabecera (sol / luna). El cambio se ve con un círculo que crece
   desde el botón (≈0,5 s; directo si Windows tiene las animaciones apagadas) y la elección se guarda en
   `%LOCALAPPDATA%\PulsoWin\tema.txt`. El héroe animado y el Modo Gadget siguen oscuros.
+- **ACTUALIZAR muestra el avance.** Una barra arriba con el total («2 de 5 · 40 %») y otra en cada fila mientras
+  esa actualización se instala, con el porcentaje de descarga que dibuja winget. Si winget no informa una cifra,
+  la barra se mueve sin porcentaje.
+- **Botón «Cancelar» en ACTUALIZAR.** Detiene la actualización en curso (cierra winget) y salta las que faltan;
+  la pestaña queda usable al instante. Las de Windows no se cortan a medias: la cancelación se aplica al
+  terminar ese paso.
+- **ACTUALIZAR: «Marcar todo» y contador** («3 de 7 marcadas»), además de la casilla de la cabecera,
+  Ctrl/Shift + clic y el clic derecho de siempre.
+- **RED: «↩ Volver a por interfaz».** Después de «Ver por proceso» se puede volver: cierra el proceso auxiliar con
+  permiso de administrador y su sesión ETW. Para volver a ver por proceso se pide otra vez.
+- **Confirmación con el estilo de la app** en vez del cuadro gris de Windows: tema claro u oscuro, lista de lo que
+  se hará y el foco en «Cancelar» para que Enter no confirme sin querer.
 
 ### Cambiado
 - **Paquete de la Microsoft Store sin `allowElevation`** (la certificación rechazó esa capacidad restringida).
@@ -24,6 +36,11 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
   respaldo quedarían en la carpeta privada del paquete, invisibles para el navegador: un corte o un navegador que
   abre a mitad de la escritura podría dañar las cookies. Dentro del paquete la casilla se desactiva con un aviso;
   temporales y cachés se siguen limpiando. El MSI y el zip no cambian.
+
+### Corregido
+- **La casilla «seleccionar todo» de ACTUALIZAR no hacía nada**: no marcaba las filas ni seguía su estado (en
+  LIMPIAR sí funcionaba). Ahora las dos tablas usan la misma plantilla de cabecera, que siempre encuentra su tabla.
+- Las barras de avance son redondeadas, con degradado y un destello cuando no hay porcentaje.
 
 ## [0.4.1] — 2026-11-25
 

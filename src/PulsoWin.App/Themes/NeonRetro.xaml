@@ -287,10 +287,38 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Barra de avance redondeada con degradado. Sin porcentaje (IsIndeterminate), un destello recorre la pista:
+         WPF anima solo el elemento PART_GlowRect. -->
+    <LinearGradientBrush x:Key="ProgressGlow" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#002DE2E6" Offset="0" />
+        <GradientStop Color="{StaticResource CyanColor}" Offset="0.5" />
+        <GradientStop Color="#002DE2E6" Offset="1" />
+    </LinearGradientBrush>
     <Style TargetType="ProgressBar">
-        <Setter Property="Foreground" Value="{DynamicResource Magenta}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryGradient}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Border x:Name="PART_Track" CornerRadius="5" Background="{TemplateBinding Background}" ClipToBounds="True">
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="5"
+                                Background="{TemplateBinding Foreground}">
+                            <Border x:Name="PART_GlowRect" Width="120" HorizontalAlignment="Left" CornerRadius="5"
+                                    Background="{StaticResource ProgressGlow}" Visibility="Collapsed" />
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsIndeterminate" Value="True">
+                            <Setter TargetName="PART_Indicator" Property="Background" Value="Transparent" />
+                            <Setter TargetName="PART_GlowRect" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Tarjeta: panel con borde neón suave -->
