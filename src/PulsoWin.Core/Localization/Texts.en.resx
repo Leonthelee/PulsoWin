@@ -260,6 +260,7 @@ Details in: {1}</value></data>
   <data name="Wu_UpTo" xml:space="preserve"><value>up to {0}</value></data>
   <data name="Wu_Variable" xml:space="preserve"><value>variable</value></data>
   <data name="Net_BackToInterfaces" xml:space="preserve"><value>Back to traffic per interface. The helper process with administrator permission was closed; press «Per process» to open it again.</value></data>
+  <data name="Net_InterfacesFailed" xml:space="preserve"><value>Could not open traffic per interface ({0}); keeping the current view for now.</value></data>
   <data name="Net_GoingBack" xml:space="preserve"><value>Going back to traffic per interface…</value></data>
   <data name="Net_InterfaceButton" xml:space="preserve"><value>↩ Back to per interface</value></data>
   <data name="Net_InterfaceHelp" xml:space="preserve"><value>Closes the helper process with administrator permission and goes back to traffic per interface (Ethernet, Wi-Fi…).</value></data>
@@ -270,6 +271,7 @@ Details in: {1}</value></data>
   <data name="Upd_CancelTip" xml:space="preserve"><value>Stops the update in progress and skips the rest. If a program was already installing, it may be left half done: search for updates again to check it.</value></data>
   <data name="Upd_Cancelling" xml:space="preserve"><value>Cancelling: stopping the update in progress and skipping the rest…</value></data>
   <data name="Upd_CancelAfterWindows" xml:space="preserve"><value>It will cancel once the Windows updates finish: Windows Update cannot be stopped halfway safely.</value></data>
+  <data name="Upd_ProgressNoPercent" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Upd_Progress" xml:space="preserve"><value>{0} of {1} · {2:0} %</value></data>
   <data name="Upd_RowDownloading" xml:space="preserve"><value>Downloading… {0:0} %</value></data>
   <data name="Upd_RowInstallingPackage" xml:space="preserve"><value>Installing…</value></data>

@@ -349,14 +349,14 @@
                         <TextBlock Text="{l:Tr Upd_Header}" Style="{StaticResource Heading}" />
                         <StackPanel Grid.Row="1" Margin="0,0,0,10">
                             <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}" AutomationProperties.LiveSetting="Polite" />
-                            <!-- Buscando: barra sin porcentaje. Instalando: avance total (terminadas + lo que lleva la actual). -->
+                            <!-- Sin cifra (buscando, Windows Update, winget instalando): barra en movimiento. Si no: avance total. -->
                             <Grid Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <ProgressBar Height="8" Minimum="0" Maximum="100" VerticalAlignment="Center"
-                                             IsIndeterminate="{Binding IsSearching}" Value="{Binding OverallProgress, Mode=OneWay}"
+                                             IsIndeterminate="{Binding IsOverallIndeterminate, Mode=OneWay}" Value="{Binding OverallProgress, Mode=OneWay}"
                                              AutomationProperties.Name="{Binding ProgressText}" />
                                 <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
                                            Text="{Binding ProgressText}" FontFamily="{StaticResource MonoFont}" FontSize="12"

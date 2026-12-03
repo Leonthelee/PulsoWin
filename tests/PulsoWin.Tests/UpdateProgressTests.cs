@@ -28,12 +28,14 @@ public class UpdateProgressTests
         public List<string> Upgraded { get; } = [];
         /// <summary>Si se fija, la actualización de ese paquete no termina hasta que se cancele.</summary>
         public string? HangOn { get; init; }
+        /// <summary>Si se fija, cada actualización espera aquí (ya descargada) hasta que la prueba la suelte.</summary>
+        public TaskCompletionSource? Hold { get; init; }
 
         public Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout,
             CancellationToken cancellationToken = default) =>
-            RunAsync(fileName, arguments, timeout, null, cancellationToken);
+            RunStreamingAsync(fileName, arguments, timeout, null, cancellationToken);
 
-        public async Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout,
+        public async Task<ProcessResult> RunStreamingAsync(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout,
             Action<string>? onOutput, CancellationToken cancellationToken = default)
         {
             if (!arguments.Contains("--id")) return new ProcessResult(0, listOutput, "");
@@ -42,6 +44,7 @@ public class UpdateProgressTests
             onOutput?.Invoke("  ██████▒▒▒▒▒▒▒▒▒▒  10.0 MB / 40.0 MB");
             onOutput?.Invoke("  ████████████████  40.0 MB / 40.0 MB");
             if (id == HangOn) await Task.Delay(Timeout.Infinite, cancellationToken);
+            if (Hold is not null) await Hold.Task.WaitAsync(cancellationToken);
             return new ProcessResult(0, "Instalado correctamente", "");
         }
     }
@@ -95,7 +98,7 @@ public class UpdateProgressTests
         var reported = new List<double>();
         var client = new WingetClient(new StreamingRunner(""), wingetPath: @"C:\fake\winget.exe");
 
-        var result = await client.UpgradeAsync("GitHub.cli", progress: new SyncProgress(reported.Add));
+        var result = await client.UpgradeWithProgressAsync("GitHub.cli", new SyncProgress(reported.Add));
 
         Assert.True(result.Succeeded);
         Assert.Equal([25d, 100d], reported);
@@ -107,7 +110,7 @@ public class UpdateProgressTests
         var runner = new FakeRunnerForVm("");   // solo implementa la sobrecarga de siempre
         var client = new WingetClient(runner, wingetPath: @"C:\fake\winget.exe");
 
-        var result = await client.UpgradeAsync("GitHub.cli", progress: new SyncProgress(_ => { }));
+        var result = await client.UpgradeWithProgressAsync("GitHub.cli", new SyncProgress(_ => { }));
 
         Assert.True(result.Succeeded);
         Assert.Contains(runner.Calls, c => c.Contains("GitHub.cli"));
@@ -118,13 +121,30 @@ public class UpdateProgressTests
     [Fact]
     public async Task Proceed_shows_progress_while_running_and_clears_it_at_the_end()
     {
-        var vm = Create(new StreamingRunner(TwoPackages));
+        var runner = new StreamingRunner(TwoPackages) { Hold = new TaskCompletionSource() };
+        var vm = Create(runner);
         await vm.SearchCommand.ExecuteAsync(null);
         vm.SelectAllCommand.Execute(null);
 
-        await vm.ProceedCommand.ExecuteAsync(null);
+        var proceed = vm.ProceedCommand.ExecuteAsync(null);
+        // A mitad de camino: la primera ya descargó (40 de 40 MB) y está instalando, sin cifra.
+        // Se espera al estado de la fila (los avisos de avance pueden llegar en diferido), no solo al runner.
+        await WaitUntil(() => runner.Upgraded.Count == 1
+                              && vm.Items.Any(i => i.Id == runner.Upgraded[0] && i.Progress == 100 && i.IsProgressIndeterminate));
+        var first = vm.Items.Single(i => i.Id == runner.Upgraded[0]);
+        Assert.True(first.ShowProgress);
+        Assert.Equal(100, first.Progress);
+        Assert.True(first.IsProgressIndeterminate);
+        Assert.True(vm.IsInstalling);
+        Assert.True(vm.IsOverallIndeterminate);
+        Assert.Equal(45, vm.OverallProgress, 3);          // (0 terminadas + 90 % de la actual) de 2
+        Assert.Equal("1 de 2", vm.ProgressText);         // sin cifra no se muestra porcentaje
+
+        runner.Hold.SetResult();
+        await proceed.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.All(vm.Items, i => Assert.False(i.ShowProgress));
+        Assert.False(vm.IsOverallIndeterminate);
         Assert.All(vm.Items, i => Assert.Equal("Actualizado", i.Status));
         Assert.False(vm.IsInstalling);
         Assert.Equal(0, vm.OverallProgress);
@@ -224,18 +244,16 @@ public class UpdateProgressTests
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var run = vm.RunAsync(cts.Token);
 
-        await Task.Delay(120);
+        await WaitUntil(() => service.Latest is not null);
         Assert.False(service.RequestInterfaces());           // por interfaz no hay nada que dejar
         Assert.False(vm.ShowInterfaceButton);
         await vm.RequestPerProcessCommand.ExecuteAsync(null);
-        await Task.Delay(120);
-        Assert.True(vm.IsPerProcess);
+        await WaitUntil(() => vm.IsPerProcess);
         Assert.True(vm.ShowInterfaceButton);
         Assert.False(vm.ShowPerProcessButton);
 
         vm.BackToInterfacesCommand.Execute(null);             // el botón nuevo
-        await Task.Delay(160);
-        Assert.False(vm.IsPerProcess);
+        await WaitUntil(() => !vm.IsPerProcess);
         Assert.True(helpers[0].Disposed);                      // el auxiliar elevado se cerró
         Assert.Equal(2, interfaceStarts);                      // se volvió a abrir la vista por interfaz
         Assert.StartsWith("De vuelta al tráfico por interfaz.", vm.Notice);
@@ -243,9 +261,46 @@ public class UpdateProgressTests
         Assert.False(vm.ShowInterfaceButton);
 
         await vm.RequestPerProcessCommand.ExecuteAsync(null);  // y se puede pedir otra vez
-        await Task.Delay(120);
-        Assert.True(vm.IsPerProcess);
+        await WaitUntil(() => vm.IsPerProcess);
         Assert.Equal(2, helpers.Count);
+
+        cts.Cancel();
+        await run;
+    }
+
+    [Fact]
+    public async Task Going_back_keeps_metrics_running_when_interfaces_fail_to_open()
+    {
+        var interfaceStarts = 0;
+        FakeTrafficSource? helper = null;
+        var service = new SystemMetricsService(() => false,
+            () => throw new InvalidOperationException("ETW directo no debería usarse"),
+            () => Interlocked.Increment(ref interfaceStarts) == 1
+                ? new FakeTrafficSource(NetworkMonitorMode.PerInterface)
+                : throw new InvalidOperationException("adaptador ocupado"),
+            TimeSpan.FromMilliseconds(40),
+            cpu: () => 10,
+            memory: () => new MemoryInfo(16UL << 30, 4UL << 30, 75),
+            gpu: () => new GpuStatus(null, null, null, "—"),
+            perProcessFactory: () => helper = new FakeTrafficSource(NetworkMonitorMode.PerProcess));
+        var vm = new MetricsViewModel(service);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var run = vm.RunAsync(cts.Token);
+
+        await WaitUntil(() => service.Latest is not null);
+        await vm.RequestPerProcessCommand.ExecuteAsync(null);
+        await WaitUntil(() => vm.IsPerProcess);
+
+        vm.BackToInterfacesCommand.Execute(null);
+        await WaitUntil(() => vm.Notice?.StartsWith("No se pudo abrir el tráfico por interfaz") == true);
+        var published = 0;
+        service.SnapshotUpdated += (_, _) => Interlocked.Increment(ref published);
+        await WaitUntil(() => published >= 2);              // las métricas siguen publicándose
+
+        Assert.True(vm.IsPerProcess);                         // se quedó con el auxiliar, que sigue sano
+        Assert.False(helper!.Disposed);
+        Assert.True(vm.ShowInterfaceButton);                  // y se puede volver a intentar
+        Assert.False(run.IsCompleted);
 
         cts.Cancel();
         await run;

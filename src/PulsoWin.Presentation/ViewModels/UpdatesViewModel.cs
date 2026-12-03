@@ -59,7 +59,17 @@ public sealed partial class UpdatesViewModel(
     [ObservableProperty] private string _busyLabel = "";
 
     /// <summary>Buscando: la barra de arriba se mueve sin porcentaje (no se sabe cuánto falta).</summary>
-    [ObservableProperty] private bool _isSearching;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOverallIndeterminate))]
+    private bool _isSearching;
+
+    /// <summary>Instalando algo que no informa cifra (Windows Update, o winget ya instalando): la barra se mueve sin porcentaje.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOverallIndeterminate))]
+    private bool _isWorkingWithoutPercent;
+
+    /// <summary>La barra de arriba no muestra porcentaje mientras no se sabe cuánto falta.</summary>
+    public bool IsOverallIndeterminate => IsSearching || IsWorkingWithoutPercent;
 
     /// <summary>Avance total de 0 a 100 mientras se instala: las terminadas más lo que lleva la actual.</summary>
     [ObservableProperty] private double _overallProgress;
@@ -196,10 +206,15 @@ public sealed partial class UpdatesViewModel(
         var stopped = 0;
         var reboot = false;
 
-        void ShowOverall(double currentFraction = 0)
+        void ShowOverall(double currentFraction = 0, bool withoutPercent = false)
         {
+            IsWorkingWithoutPercent = withoutPercent;
             OverallProgress = Math.Clamp((finished + currentFraction) / total * 100, 0, 100);
-            ProgressText = L.F("Upd_Progress", Math.Min(finished + 1, total), total, OverallProgress);
+            var current = Math.Min(finished + 1, total);
+            // Sin cifra no se muestra porcentaje: solo cuál va de cuántas.
+            ProgressText = withoutPercent
+                ? L.F("Upd_ProgressNoPercent", current, total)
+                : L.F("Upd_Progress", current, total, OverallProgress);
         }
 
         ShowOverall();
@@ -215,6 +230,7 @@ public sealed partial class UpdatesViewModel(
                     row.ShowProgress = true;
                 }
                 status.Message = L.F("Upd_InstallingWindows", windows.Count);
+                ShowOverall(withoutPercent: true);   // Windows Update no informa cuánto lleva
                 WindowsUpdateInstallResult result;
                 try
                 {
@@ -264,6 +280,7 @@ public sealed partial class UpdatesViewModel(
                 row.IsProgressIndeterminate = true;
                 row.ShowProgress = true;
                 status.Message = L.F("Upd_Updating", row.Name);
+                ShowOverall(withoutPercent: true);   // hasta que winget dibuje su primera cifra
 
                 // En la app los avisos llegan en diferido al hilo de la interfaz: al terminar la fila se ignoran los tardíos.
                 var live = true;
@@ -275,12 +292,13 @@ public sealed partial class UpdatesViewModel(
                     row.Status = percent >= 100
                         ? L.T("Upd_RowInstallingPackage")
                         : L.F("Upd_RowDownloading", percent);
-                    ShowOverall(percent / 100 * 0.9);   // la instalación, sin cifra, se lleva el último 10 %
+                    // La instalación, sin cifra, se lleva el último 10 %: mientras dura, la barra se mueve sin porcentaje.
+                    ShowOverall(percent / 100 * 0.9, withoutPercent: percent >= 100);
                 });
 
                 try
                 {
-                    var res = await winget.UpgradeAsync(row.Id, token, progress);
+                    var res = await winget.UpgradeWithProgressAsync(row.Id, progress, token);
                     live = false;
                     if (res.Succeeded) { ok++; row.Status = L.T("Upd_RowUpdated"); row.IsSelected = false; }
                     else { failed++; row.Status = L.F("Common_Error", res.Summary); }
@@ -329,6 +347,7 @@ public sealed partial class UpdatesViewModel(
             BusyLabel = "";
             ProgressText = "";
             OverallProgress = 0;
+            IsWorkingWithoutPercent = false;
         }
     }
 }

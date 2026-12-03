@@ -150,22 +150,45 @@ public sealed class SystemMetricsService(
                 bool goBack;
                 lock (_gate)
                 {
-                    goBack = _backToInterfaces;
+                    // Un pedido que llegó mientras se abría la vista por interfaz ya no tiene a qué volver.
+                    goBack = _backToInterfaces && _perProcessActive;
                     _backToInterfaces = false;
                 }
                 var faulted = source.IsFaulted;
                 if (faulted || goBack)
                 {
-                    // La última foto que alcanzó a llegar se cuenta antes de soltar la fuente.
-                    lastSessionTotal = calculator.Next(source.ReadCounters(), _time.GetElapsedTime(last)).TotalSessionBytes;
-                    sessionBase += lastSessionTotal;
-                    lastSessionTotal = 0;
-                    source.Dispose();
-                    source = StartInterfaces();
-                    notice = faulted ? Localization.L.T("Net_HelperLost") : Localization.L.T("Net_BackToInterfaces");
-                    calculator = new TrafficRateCalculator(top);
-                    calculator.Next(source.ReadCounters(), _interval);
-                    lock (_gate) _perProcessActive = false;
+                    // La fuente por interfaz se abre antes de soltar la actual: si no abre, las métricas siguen.
+                    ITrafficSource? interfaces = null;
+                    string? startError = null;
+                    try { interfaces = await Task.Run(StartInterfaces, cancellationToken).ConfigureAwait(true); }
+                    catch (Exception ex) when (ex is not OperationCanceledException) { startError = ex.Message; }
+
+                    if (interfaces is null)
+                    {
+                        // Se queda con la fuente que tenía; si estaba caída, se vuelve a intentar en el próximo tick.
+                        notice = Localization.L.F("Net_InterfacesFailed", startError ?? "");
+                    }
+                    else
+                    {
+                        try
+                        {
+                            // La última foto que alcanzó a llegar se cuenta antes de soltar la fuente.
+                            lastSessionTotal = calculator.Next(source.ReadCounters(), _time.GetElapsedTime(last)).TotalSessionBytes;
+                        }
+                        catch
+                        {
+                            interfaces.Dispose();   // si la fuente vieja falla al leer, la nueva no queda abierta
+                            throw;
+                        }
+                        sessionBase += lastSessionTotal;
+                        lastSessionTotal = 0;
+                        source.Dispose();
+                        source = interfaces;
+                        notice = faulted ? Localization.L.T("Net_HelperLost") : Localization.L.T("Net_BackToInterfaces");
+                        calculator = new TrafficRateCalculator(top);
+                        calculator.Next(source.ReadCounters(), _interval);
+                        lock (_gate) _perProcessActive = false;
+                    }
                 }
 
                 // ¿Se pidió la red por proceso? El aviso de administrador se espera aparte, sin frenar las métricas.
@@ -297,7 +320,15 @@ public sealed class SystemMetricsService(
     private ITrafficSource StartInterfaces()
     {
         var source = _interfaceFactory();
-        source.Start();
-        return source;
+        try
+        {
+            source.Start();
+            return source;
+        }
+        catch
+        {
+            source.Dispose();
+            throw;
+        }
     }
 }

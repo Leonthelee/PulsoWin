@@ -5,6 +5,8 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 
 ## [Sin publicar]
 
+## [0.5.0] — 2026-12-03
+
 ### Agregado
 - **Modo claro / nocturno** con un botón en la cabecera (sol / luna). El cambio se ve con un círculo que crece
   desde el botón (≈0,5 s; directo si Windows tiene las animaciones apagadas) y la elección se guarda en
@@ -41,6 +43,10 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 - **La casilla «seleccionar todo» de ACTUALIZAR no hacía nada**: no marcaba las filas ni seguía su estado (en
   LIMPIAR sí funcionaba). Ahora las dos tablas usan la misma plantilla de cabecera, que siempre encuentra su tabla.
 - Las barras de avance son redondeadas, con degradado y un destello cuando no hay porcentaje.
+- **ACTUALIZAR: la barra total ya no se queda quieta** mientras se instala algo que no informa cifra (Windows
+  Update, o winget después de descargar): se mueve sin porcentaje y vuelve a la cifra cuando la hay.
+- **RED: si al volver a «por interfaz» esa vista no se puede abrir**, las métricas siguen con la vista por proceso
+  y un aviso, en vez de detenerse.
 
 ## [0.4.1] — 2026-11-25
 
