@@ -260,6 +260,7 @@ Detalle en: {1}</value></data>
   <data name="Wu_UpTo" xml:space="preserve"><value>hasta {0}</value></data>
   <data name="Wu_Variable" xml:space="preserve"><value>variable</value></data>
   <data name="Net_BackToInterfaces" xml:space="preserve"><value>De vuelta al tráfico por interfaz. El proceso auxiliar con permiso de administrador se cerró; pulsa «Ver por proceso» para volver a abrirlo.</value></data>
+  <data name="Net_InterfacesFailed" xml:space="preserve"><value>No se pudo abrir el tráfico por interfaz ({0}); por ahora se mantiene la vista actual.</value></data>
   <data name="Net_GoingBack" xml:space="preserve"><value>Volviendo al tráfico por interfaz…</value></data>
   <data name="Net_InterfaceButton" xml:space="preserve"><value>↩ Volver a por interfaz</value></data>
   <data name="Net_InterfaceHelp" xml:space="preserve"><value>Cierra el proceso auxiliar con permiso de administrador y vuelve al tráfico por interfaz (Ethernet, Wi-Fi…).</value></data>

@@ -18,8 +18,9 @@ public interface IProcessRunner
     /// Igual que la otra sobrecarga, pero entrega cada línea de la salida estándar apenas llega (también los trozos
     /// que se redibujan con un retorno de carro, como las barras de progreso de consola).
     /// Por defecto no transmite nada en vivo: una implementación que no lo necesita no tiene que hacer nada.
+    /// Tiene otro nombre para que <c>RunAsync(archivo, argumentos, plazo, default)</c> siga sin ambigüedad.
     /// </summary>
-    Task<ProcessResult> RunAsync(
+    Task<ProcessResult> RunStreamingAsync(
         string fileName,
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
@@ -36,9 +37,9 @@ public sealed class ProcessRunner : IProcessRunner
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
         CancellationToken cancellationToken = default) =>
-        RunAsync(fileName, arguments, timeout, null, cancellationToken);
+        RunStreamingAsync(fileName, arguments, timeout, null, cancellationToken);
 
-    public async Task<ProcessResult> RunAsync(
+    public async Task<ProcessResult> RunStreamingAsync(
         string fileName,
         IReadOnlyList<string> arguments,
         TimeSpan timeout,

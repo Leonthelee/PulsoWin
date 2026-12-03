@@ -63,10 +63,14 @@ public sealed class WingetClient
         return new WingetScanResult(packages);
     }
 
+    /// <exception cref="OperationCanceledException">Si se cancela: winget se detiene y no se espera su resultado.</exception>
+    public Task<WingetUpgradeResult> UpgradeAsync(string packageId, CancellationToken cancellationToken = default) =>
+        UpgradeAsync(packageId, progress: null, cancellationToken);
+
     /// <param name="progress">Recibe el avance (0 a 100) que winget va dibujando, si lo dibuja.</param>
     /// <exception cref="OperationCanceledException">Si se cancela: winget se detiene y no se espera su resultado.</exception>
-    public async Task<WingetUpgradeResult> UpgradeAsync(string packageId, CancellationToken cancellationToken = default,
-        IProgress<double>? progress = null)
+    public async Task<WingetUpgradeResult> UpgradeAsync(string packageId, IProgress<double>? progress,
+        CancellationToken cancellationToken = default)
     {
         if (!WingetParser.IsValidPackageId(packageId))
             return new WingetUpgradeResult(packageId, false, -1, Localization.L.T("Wg_BadId"));
@@ -84,7 +88,7 @@ public sealed class WingetClient
         ProcessResult result;
         try
         {
-            result = await _runner.RunAsync(
+            result = await _runner.RunStreamingAsync(
                 _wingetPath,
                 [
                     "upgrade",
