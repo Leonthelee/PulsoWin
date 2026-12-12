@@ -5,6 +5,10 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 
 ## [Sin publicar]
 
+### Agregado
+- **MSI directo en cada build.** El workflow sube el instalador como artefacto propio y sin zip
+  (`PulsoWin-X.Y.Z-x64.msi`): se descarga desde la página del run y se instala con doble clic.
+
 ## [0.5.0] — 2026-12-03
 
 ### Agregado
