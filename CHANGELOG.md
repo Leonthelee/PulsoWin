@@ -5,6 +5,10 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 
 ## [Sin publicar]
 
+### Seguridad
+- **Atestación de procedencia** del MSI y del zip al crear una versión: `gh attestation verify` confirma que el
+  archivo salió del workflow de este repositorio. No es firma de código: los avisos de Windows no cambian. *(Claude Duet)*
+
 ### Documentación
 - **PulsoWin está en la Microsoft Store** ([9P191S8158QX](https://apps.microsoft.com/detail/9P191S8158QX)). El README
   muestra la insignia oficial, una sección «Instalar» que compara la Store con el MSI/zip (la Store no incluye lo que

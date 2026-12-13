@@ -30,6 +30,7 @@
 - Compilación determinista (`Deterministic=true`, `ContinuousIntegrationBuild=true`, `DebugType=none`) sin rutas de usuario ni símbolos `.pdb` filtrados en paquetes `Release`.
 - Flujo de CI/CD en GitHub Actions endurecido con acciones fijadas por hash SHA-1 completo, permisos mínimos de lectura y verificación automática de vulnerabilidades NuGet y estructura de MSI (`tools/inspect-msi.ps1`).
 - Integridad verificable mediante archivos `.sha256` publicados junto a cada lanzamiento.
+- Procedencia del MSI y del zip verificable con `gh attestation verify <archivo> --repo Leonthelee/PulsoWin` (desde la versión siguiente a la `0.5.0`).
 
 ### Reportar una vulnerabilidad
 
@@ -61,6 +62,7 @@ Por favor, **no abras un issue público** para reportar fallas de seguridad.
 ### Supply Chain & Build Hygiene
 
 - Deterministic Release builds (`ContinuousIntegrationBuild=true`, `DebugType=none`) with zero local path or `.pdb` leaks.
+- Build provenance attestations for the MSI and zip, verifiable with `gh attestation verify <file> --repo Leonthelee/PulsoWin` (releases after `0.5.0`).
 - SHA-pinned GitHub Actions workflow with least-privilege permissions, NuGet vulnerability audit, `.NET` runtime floor enforcement (`>= 10.0.14`), and read-only MSI validation (`tools/inspect-msi.ps1`).
 
 ### Reporting a Vulnerability
