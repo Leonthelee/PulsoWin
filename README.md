@@ -310,7 +310,9 @@ Cada intervención asistida queda auditada en el historial de `git log` mediante
 
 [MIT](LICENSE). Puedes usarlo, modificarlo y redistribuirlo libremente, sin garantía de ningún tipo: revisa qué vas a borrar antes de confirmar.
 
-PulsoWin es un proyecto independiente, escrito desde cero. No está afiliado, patrocinado ni respaldado por Gen Digital, Piriform, CCleaner ni Speccy, que son marcas de sus respectivos dueños y se mencionan solo como referencia.
+PulsoWin es un proyecto personal de Daniel Elías Díaz Lepe, desarrollado en su tiempo libre. No es un sistema oficial ni tiene relación con el Ministerio de Obras Públicas ni con la Dirección General de Aguas.
+
+También es independiente y está escrito desde cero: no está afiliado, patrocinado ni respaldado por Gen Digital, Piriform, CCleaner ni Speccy, que son marcas de sus respectivos dueños y se mencionan solo como referencia.
 
 Dependencias: `CommunityToolkit.Mvvm`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `Microsoft.Data.Sqlite`, `System.Diagnostics.PerformanceCounter` y `System.Management` (MIT), `SQLitePCLRaw` (Apache-2.0); pruebas con `xUnit` (Apache-2.0); instalador con WiX Toolset 5 (MS-RL).
 
