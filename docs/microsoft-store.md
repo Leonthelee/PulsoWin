@@ -69,7 +69,7 @@ Conviene mostrarlo en el repositorio porque da confianza, pero con estas reglas:
   Es lo que Microsoft permite y lo que usan los demás proyectos. La imagen en español es
   `https://get.microsoft.com/images/es%20dark.svg`.
 - **Aclarar qué versión es.** La versión de la Store no incluye lo que pide administrador («Ver por proceso» en RED
-  ni instalar parches de Windows); el MSI y el zip de GitHub sí. Basta una línea para que nadie se confunda.
+  ni instalar parches de Windows) y tampoco borra cookies; el MSI y el zip de GitHub sí. Basta una línea para que nadie se confunda.
 
 El README ya lo aplica: insignia arriba y sección «Instalar» con la comparación.
 

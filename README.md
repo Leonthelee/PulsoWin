@@ -46,8 +46,8 @@ Limpiador y visor de hardware en una sola app para Windows 10/11, pensado para q
 
 | Dónde | Para quién | Diferencia |
 | :--- | :--- | :--- |
-| **[Microsoft Store](https://apps.microsoft.com/detail/9P191S8158QX)** | La mayoría | Firmada por Microsoft: Windows y Smart App Control la abren sin avisos y se actualiza sola. **No incluye lo que pide administrador:** en RED se ve por interfaz (sin «Ver por proceso») y los parches de Windows se instalan desde *Configuración › Windows Update*. |
-| **[MSI o zip de GitHub](https://github.com/Leonthelee/PulsoWin/releases)** | Quien quiere todas las funciones | Incluye «Ver por proceso» e instalar parches de Windows. Sin firma digital: ver [Firma de código](#code-signing-policy). |
+| **[Microsoft Store](https://apps.microsoft.com/detail/9P191S8158QX)** | La mayoría | Firmada por Microsoft: Windows y Smart App Control la abren sin avisos y se actualiza sola. **No incluye lo que pide administrador:** en RED se ve por interfaz (sin «Ver por proceso») y los parches de Windows se instalan desde *Configuración › Windows Update*. **Tampoco borra cookies** (temporales y cachés sí). |
+| **[MSI o zip de GitHub](https://github.com/Leonthelee/PulsoWin/releases)** | Quien quiere todas las funciones | Incluye «Ver por proceso», instalar parches de Windows y borrar cookies. Sin firma digital: ver [Firma de código](#code-signing-policy). |
 
 > La Store revisa cada versión contra sus políticas técnicas y de contenido antes de publicarla. Eso no
 > significa que Microsoft respalde o patrocine PulsoWin.
@@ -217,7 +217,7 @@ src/
 ├── PulsoWin.Presentation/        ViewModels MVVM y servicios desacoplados de WPF (WindowSizing)
 └── PulsoWin.App/                 front WPF, tema Neón retro, Modo Gadget, Assets/pulsowin.ico y auxiliares elevados
 tests/
-└── PulsoWin.Tests/               suite xUnit (210 pruebas: motor, ViewModels, red ETW, BrowserCloser, WindowSizing e idiomas)
+└── PulsoWin.Tests/               suite xUnit (211 pruebas: motor, ViewModels, red ETW, BrowserCloser, WindowSizing e idiomas)
 tools/
 ├── build-msi.ps1                 pruebas + publicación self-contained + verificación runtime (>= 10.0.14) + MSI
 ├── inspect-msi.ps1               auditoría solo lectura del MSI generado (sin servicios ni inicio automático)
@@ -234,7 +234,7 @@ installer/
 Requisito: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (LTS). .NET 8 dejó de tener soporte en noviembre de 2026.
 
 ```powershell
-# 1. Ejecutar toda la suite de pruebas (210/210 en verde)
+# 1. Ejecutar toda la suite de pruebas (211/211 en verde)
 dotnet test --nologo
 
 # 2. Compilar en Release tratando advertencias como errores (sin rutas locales en RSDS)
@@ -267,7 +267,7 @@ dotnet run --project src/PulsoWin.App
 >
 > **La versión de la [Microsoft Store](https://apps.microsoft.com/detail/9P191S8158QX) sí va firmada:** Microsoft firma el paquete al publicarlo. Cómo se arma y se sube: [docs/microsoft-store.md](docs/microsoft-store.md).
 
-Qué significa al descargarlo:
+Qué significa al descargar el **MSI o el zip de GitHub** (la versión de la Store no muestra estos avisos):
 - **«Windows protegió su PC»:** pulsa **Más información → Ejecutar de todas formas**.
 - **Smart App Control activado:** Windows puede bloquear la app sin ofrecer esa opción (error `0x800711C7`). En ese caso, compílala tú mismo con los comandos de arriba.
 - **Cómo saber que el archivo es el original:**
