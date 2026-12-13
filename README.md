@@ -8,16 +8,20 @@
 [![Build & Release](https://github.com/Leonthelee/PulsoWin/actions/workflows/release.yml/badge.svg)](https://github.com/Leonthelee/PulsoWin/actions/workflows/release.yml)
 [![.NET 10.0 LTS](https://img.shields.io/badge/.NET-10.0%20LTS-512BD4.svg?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![WPF · MVVM](https://img.shields.io/badge/UI-WPF%20%C2%B7%20MVVM%20Ne%C3%B3n%20Retro-00E5FF.svg)](#-arquitectura-y-flujos-de-ejecución)
-[![Tests 185/185](https://img.shields.io/badge/Tests-185%2F185%20Passing-brightgreen.svg)](#-compilar-probar-y-verificación)
+[![Tests 211/211](https://img.shields.io/badge/Tests-211%2F211%20Passing-brightgreen.svg)](#-compilar-probar-y-verificación)
 [![Zero Kernel Drivers](https://img.shields.io/badge/Drivers-Zero%20Kernel%20Drivers-success.svg)](#-decisiones-de-diseño)
 [![Deterministic & AOT-Ready](https://img.shields.io/badge/Build-Deterministic%20%C2%B7%20AOT--Safe-orange.svg)](#-estándares-de-ingeniería-y-trazabilidad)
+
+<a href="https://apps.microsoft.com/detail/9P191S8158QX?mode=direct">
+  <img src="https://get.microsoft.com/images/es%20dark.svg" width="200" alt="Disponible en Microsoft Store" />
+</a>
 
 <p align="center">
   <b>Gratis, transparente y de código abierto (MIT).</b><br>
   <i>Muestra exactamente qué va a tocar antes de ejecutar, corre sin privilegios por defecto, no toca el registro y no instala drivers de kernel vulnerables.</i>
 </p>
 
-[Interfaz](#-vista-general-de-la-interfaz) • [Qué hace hoy](#-qué-hace-hoy) • [Arquitectura y Flujos](#-arquitectura-y-flujos-de-ejecución) • [Estándares](#-estándares-de-ingeniería-y-trazabilidad) • [Seguridad](SECURITY.md) • [Privacidad](PRIVACY.md) • [Créditos](#-créditos-y-desarrollo)
+[Instalar](#-instalar) • [Interfaz](#-vista-general-de-la-interfaz) • [Qué hace hoy](#-qué-hace-hoy) • [Arquitectura y Flujos](#-arquitectura-y-flujos-de-ejecución) • [Estándares](#-estándares-de-ingeniería-y-trazabilidad) • [Seguridad](SECURITY.md) • [Privacidad](PRIVACY.md) • [Créditos](#-créditos-y-desarrollo)
 
 </div>
 
@@ -34,6 +38,19 @@ Limpiador y visor de hardware en una sola app para Windows 10/11, pensado para q
 > **«🔐 Ver por proceso»** en la pestaña **RED**. Windows pide permiso de administrador **solo para un proceso auxiliar**
 > que mide la red con ETW y le pasa las cifras a la app. PulsoWin sigue sin administrador.
 - **Qué no hace (a propósito):** no promete más FPS, no «optimiza» la RAM y no limpia el registro. Borrar cachés libera espacio, pero no acelera un PC sano; la caché de shaders, de hecho, conviene dejarla (viene desactivada por defecto).
+
+---
+
+<a id="-instalar"></a>
+## 📥 Instalar
+
+| Dónde | Para quién | Diferencia |
+| :--- | :--- | :--- |
+| **[Microsoft Store](https://apps.microsoft.com/detail/9P191S8158QX)** | La mayoría | Firmada por Microsoft: Windows y Smart App Control la abren sin avisos y se actualiza sola. **No incluye lo que pide administrador:** en RED se ve por interfaz (sin «Ver por proceso») y los parches de Windows se instalan desde *Configuración › Windows Update*. |
+| **[MSI o zip de GitHub](https://github.com/Leonthelee/PulsoWin/releases)** | Quien quiere todas las funciones | Incluye «Ver por proceso» e instalar parches de Windows. Sin firma digital: ver [Firma de código](#code-signing-policy). |
+
+> La Store revisa cada versión contra sus políticas técnicas y de contenido antes de publicarla. Eso no
+> significa que Microsoft respalde o patrocine PulsoWin.
 
 ---
 
@@ -246,9 +263,9 @@ dotnet run --project src/PulsoWin.App
 <a id="code-signing-policy"></a>
 ## 🔏 Firma de código
 
-> **PulsoWin no tiene firma digital.** Ninguna versión publicada está firmada y, por ahora, no hay un certificado de firma de código en camino.
+> **El MSI y el zip de GitHub no tienen firma digital** y, por ahora, no hay un certificado de firma de código en camino.
 >
-> **Camino en preparación: Microsoft Store.** Allí Microsoft firma el paquete al publicarlo. El paquete MSIX y los pasos están en [docs/microsoft-store.md](docs/microsoft-store.md); todavía no está publicado.
+> **La versión de la [Microsoft Store](https://apps.microsoft.com/detail/9P191S8158QX) sí va firmada:** Microsoft firma el paquete al publicarlo. Cómo se arma y se sube: [docs/microsoft-store.md](docs/microsoft-store.md).
 
 Qué significa al descargarlo:
 - **«Windows protegió su PC»:** pulsa **Más información → Ejecutar de todas formas**.

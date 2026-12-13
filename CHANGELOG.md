@@ -5,6 +5,11 @@ Cada versión publicada tiene su etiqueta git (`vX.Y.Z`) y su release en GitHub:
 
 ## [Sin publicar]
 
+### Documentación
+- **PulsoWin está en la Microsoft Store** ([9P191S8158QX](https://apps.microsoft.com/detail/9P191S8158QX)). El README
+  muestra la insignia oficial, una sección «Instalar» que compara la Store con el MSI/zip (la Store no incluye lo que
+  pide administrador) y la sección de firma ya no dice que falta publicarla.
+
 ## [0.5.0] — 2026-12-03
 
 ### Agregado
