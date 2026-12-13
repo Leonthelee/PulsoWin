@@ -57,6 +57,22 @@ En el envío, en **Paquetes**, se sube el `.msix`. En **Opciones de envío**, el
 > temp files and browser caches the user selects, and to query winget for app updates. It never asks for
 > administrator rights and sends no telemetry.
 
+## 5. Cómo mencionar la Store (recomendación)
+
+PulsoWin está publicada en la Microsoft Store ([9P191S8158QX](https://apps.microsoft.com/detail/9P191S8158QX)).
+Conviene mostrarlo en el repositorio porque da confianza, pero con estas reglas:
+
+- **No escribir «certificada por Microsoft».** La certificación de la Store solo comprueba que la app cumple sus
+  políticas técnicas y de contenido. No significa que Microsoft la respalde, y sus reglas de marca prohíben dar a
+  entender ese respaldo.
+- **Usar «Disponible en Microsoft Store»** con la insignia oficial (*Get it from Microsoft*) enlazada a la ficha.
+  Es lo que Microsoft permite y lo que usan los demás proyectos. La imagen en español es
+  `https://get.microsoft.com/images/es%20dark.svg`.
+- **Aclarar qué versión es.** La versión de la Store no incluye lo que pide administrador («Ver por proceso» en RED
+  ni instalar parches de Windows); el MSI y el zip de GitHub sí. Basta una línea para que nadie se confunda.
+
+El README ya lo aplica: insignia arriba y sección «Instalar» con la comparación.
+
 ## Sin unvirtualizedResources
 
 La certificación rechazó `unvirtualizedResources` (informe del 30-11-2026, política 10.6.3). El paquete ya no
