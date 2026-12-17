@@ -6,7 +6,8 @@
 #     artefactos del workflow.
 #   - Etiqueta vX.Y.Z: además crea un BORRADOR de release con los archivos. Publicarlo es siempre una decisión manual.
 #
-# Los binarios NO tienen firma digital (sin certificado de firma de código). Cada archivo lleva su .sha256.
+# Los binarios NO tienen firma digital (sin certificado de firma de código). Cada archivo lleva su .sha256 y, en las
+# etiquetas, una atestación de procedencia (gh attestation verify) que lo liga a este workflow y a su commit.
 
 name: Build y release
 
@@ -178,6 +179,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # solo este job puede crear el borrador
+      id-token: write       # identidad con la que se firma la atestación
+      attestations: write   # guardar la atestación en el repositorio
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -199,6 +202,13 @@ jobs:
             exit 1
           fi
 
+      - name: Atestar la procedencia del MSI y del zip
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release/*.msi
+            release/*.zip
+
       - name: Crear o completar el borrador de release (se publica a mano)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -217,7 +227,7 @@ jobs:
             exit 0
           fi
 
-          firma="⚠️ Compilación SIN firma digital: verifica los .sha256."
+          firma="⚠️ Compilación SIN firma digital: verifica los .sha256 o la procedencia con: gh attestation verify <archivo> --repo $GITHUB_REPOSITORY"
           printf 'Borrador generado por GitHub Actions (%s). %s\n\nCompleta las notas antes de publicar. Historial: [CHANGELOG](https://github.com/%s/blob/main/CHANGELOG.md).\n' \
             "$GITHUB_SHA" "$firma" "$GITHUB_REPOSITORY" > notas.md
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" \

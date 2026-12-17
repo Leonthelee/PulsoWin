@@ -273,6 +273,7 @@ Qué significa al descargar el **MSI o el zip de GitHub** (la versión de la Sto
 - **Cómo saber que el archivo es el original:**
   - Cada versión se compila en GitHub Actions desde este repositorio ([workflow](.github/workflows/release.yml)), no en un equipo personal.
   - Cada archivo publicado trae su `.sha256`: compara el resultado de `Get-FileHash <archivo> -Algorithm SHA256` con ese valor.
+  - Desde la versión siguiente a la 0.5.0, el MSI y el zip llevan además una atestación de procedencia. Con [GitHub CLI](https://cli.github.com): `gh attestation verify <archivo> --repo Leonthelee/PulsoWin`. Demuestra que el archivo salió de este repositorio; no es una firma de código y Windows muestra los mismos avisos.
 - **Revisión:** todo cambio propuesto por otra persona (pull request) lo revisa [@Leonthelee](https://github.com/Leonthelee) antes de integrarse.
 
 <a id="privacidad"></a>
