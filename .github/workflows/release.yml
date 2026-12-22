@@ -142,7 +142,7 @@ jobs:
           name: PulsoWin-${{ steps.version.outputs.version }}-store
           path: artifacts/msix/*.msix
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
 
       - name: Zip portable y SHA-256
         env:
@@ -171,7 +171,7 @@ jobs:
           name: PulsoWin-${{ steps.version.outputs.version }}
           path: artifacts/release/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
 
   draft-release:
     needs: build
